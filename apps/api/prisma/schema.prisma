@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Direction {
+  ES_PL
+  PL_ES
+}
+
+enum SessionKind {
+  LEARN
+  REVIEW
+  PRACTICE
+}
+
+enum SessionStatus {
+  ACTIVE
+  COMPLETED
+  ABANDONED
+}
+
+enum SessionItemKind {
+  PRIMARY
+  CORRECTION
+  ENCORE
+}
+
+enum SessionItemStatus {
+  PENDING
+  CHECKED
+  GRADED
+}
+
+enum AssetStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+/// Monotonic counters (e.g. lesson numbers). Incremented with UPDATE ... RETURNING under a row lock.
+model Counter {
+  name  String @id
+  value Int
+
+  @@map("counters")
+}
+
+model Lesson {
+  id        Int            @id @default(autoincrement())
+  number    Int            @unique
+  title     String?
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  entries   LessonEntry[]
+  sessions  StudySession[]
+
+  @@map("lessons")
+}
+
+/// A Spanish–Polish pair. Identical pairs (after NFC + whitespace normalization) exist once
+/// and are linked to every lesson that imports them, so learning history is shared.
+model VocabularyEntry {
+  id         Int           @id @default(autoincrement())
+  spanish    String
+  polish     String
+  spanishKey String        @map("spanish_key")
+  polishKey  String        @map("polish_key")
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  lessons    LessonEntry[]
+  cards      Card[]
+
+  @@unique([spanishKey, polishKey])
+  @@index([polishKey])
+  @@map("vocabulary_entries")
+}
+
+model LessonEntry {
+  lessonId Int             @map("lesson_id")
+  entryId  Int             @map("entry_id")
+  position Int
+  addedAt  DateTime        @default(now()) @map("added_at") @db.Timestamptz(3)
+  lesson   Lesson          @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  entry    VocabularyEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+
+  @@id([lessonId, entryId])
+  @@unique([lessonId, position])
+  @@index([entryId])
+  @@map("lesson_entries")
+}
+
+model Card {
+  id           Int             @id @default(autoincrement())
+  entryId      Int             @map("entry_id")
+  direction    Direction
+  entry        VocabularyEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  reviewState  ReviewState?
+  events       ReviewEvent[]
+  sessionItems SessionItem[]
+
+  @@unique([entryId, direction])
+  @@map("cards")
+}
+
+/// SM-2 state of one directional card. `introducedAt` is null until the card is first graded
+/// in a learning stage; such cards are never part of scheduled reviews.
+model ReviewState {
+  cardId         Int       @id @map("card_id")
+  introducedAt   DateTime? @map("introduced_at") @db.Timestamptz(3)
+  repetitions    Int       @default(0)
+  intervalDays   Int       @default(0) @map("interval_days")
+  easeFactor     Float     @default(2.5) @map("ease_factor")
+  /// Local calendar day (user time zone) when the card is due.
+  dueDay         DateTime? @map("due_day") @db.Date
+  lastReviewedAt DateTime? @map("last_reviewed_at") @db.Timestamptz(3)
+  errorCount     Int       @default(0) @map("error_count")
+  attemptCount   Int       @default(0) @map("attempt_count")
+  card           Card      @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([dueDay])
+  @@index([introducedAt])
+  @@map("review_states")
+}
+
+model ReviewEvent {
+  id               Int           @id @default(autoincrement())
+  cardId           Int           @map("card_id")
+  sessionId        Int?          @map("session_id")
+  /// One event per graded session item: the database rejects a second grade of the same item.
+  sessionItemId    Int?          @unique @map("session_item_id")
+  quality          Int
+  answer           String
+  verdict          String
+  overridden       Boolean       @default(false)
+  affectsSchedule  Boolean       @map("affects_schedule")
+  previousInterval Int?          @map("previous_interval")
+  nextInterval     Int?          @map("next_interval")
+  previousEase     Float?        @map("previous_ease")
+  nextEase         Float?        @map("next_ease")
+  nextDueDay       DateTime?     @map("next_due_day") @db.Date
+  answeredAt       DateTime      @map("answered_at") @db.Timestamptz(3)
+  card             Card          @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  session          StudySession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  sessionItem      SessionItem?  @relation(fields: [sessionItemId], references: [id], onDelete: SetNull)
+
+  @@index([cardId, answeredAt])
+  @@index([sessionId])
+  @@map("review_events")
+}
+
+model StudySession {
+  id          Int           @id @default(autoincrement())
+  kind        SessionKind
+  status      SessionStatus @default(ACTIVE)
+  stage       Int
+  lessonId    Int?          @map("lesson_id")
+  /// Incremented on every state change; clients send it back for optimistic concurrency.
+  version     Int           @default(0)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  completedAt DateTime?     @map("completed_at") @db.Timestamptz(3)
+  lesson      Lesson?       @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  items       SessionItem[]
+  events      ReviewEvent[]
+
+  @@index([status])
+  @@map("study_sessions")
+}
+
+model SessionItem {
+  id          Int               @id @default(autoincrement())
+  sessionId   Int               @map("session_id")
+  cardId      Int               @map("card_id")
+  stage       Int
+  kind        SessionItemKind
+  position    Int
+  status      SessionItemStatus @default(PENDING)
+  answer      String?
+  checkResult Json?             @map("check_result")
+  checkedAt   DateTime?         @map("checked_at") @db.Timestamptz(3)
+  quality     Int?
+  gradedAt    DateTime?         @map("graded_at") @db.Timestamptz(3)
+  session     StudySession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  card        Card              @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  event       ReviewEvent?
+
+  @@index([sessionId, status, position])
+  @@map("session_items")
+}
+
+/// Singleton row (id = 1) with user preferences.
+model Settings {
+  id              Int     @id @default(1)
+  timeZone        String  @default("Europe/Warsaw") @map("time_zone")
+  reminderEnabled Boolean @default(true) @map("reminder_enabled")
+  reminderTime    String  @default("19:00") @map("reminder_time")
+
+  @@map("settings")
+}
+
+model PushSubscription {
+  id          Int       @id @default(autoincrement())
+  endpoint    String    @unique
+  p256dh      String
+  auth        String
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Local day of the last delivered reminder; prevents a second push on the same day.
+  lastSentDay DateTime? @map("last_sent_day") @db.Date
+
+  @@map("push_subscriptions")
+}
+
+/// One MP3 variant of one Spanish text. `key` is the SHA-256 recording key (also the file name).
+model PronunciationAsset {
+  id            Int         @id @default(autoincrement())
+  key           String      @unique
+  text          String
+  variant       String
+  provider      String
+  voice         String
+  rate          String
+  format        String
+  status        AssetStatus @default(PENDING)
+  attempts      Int         @default(0)
+  nextAttemptAt DateTime    @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  lockedUntil   DateTime?   @map("locked_until") @db.Timestamptz(3)
+  lastError     String?     @map("last_error")
+  byteSize      Int?        @map("byte_size")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, nextAttemptAt])
+  @@map("pronunciation_assets")
+}
