@@ -42,6 +42,7 @@ COPY packages/shared packages/shared
 COPY apps/api/package.json apps/api/tsconfig.json apps/api/prisma.config.ts apps/api/
 COPY apps/api/prisma apps/api/prisma
 COPY apps/api/src apps/api/src
+COPY apps/api/scripts apps/api/scripts
 COPY --from=build /app/apps/api/src/generated apps/api/src/generated
 COPY --from=build /app/apps/web/dist apps/web/dist
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
