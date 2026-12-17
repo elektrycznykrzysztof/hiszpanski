@@ -1,0 +1,10 @@
+{
+  "name": "Hiszpański — nauka",
+  "short_name": "Hiszpański",
+  "lang": "pl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f3",
+  "theme_color": "#7a1f1f",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@hiszpanski/api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "bun test test/unit && bun test --timeout 30000 test/integration",
+    "test:unit": "bun test test/unit",
+    "test:integration": "bun test --timeout 30000 test/integration",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate deploy",
+    "prisma:dev": "prisma migrate dev",
+    "course:import": "bun scripts/import-course.ts",
+    "audio:report": "bun scripts/audio-report.ts"
+  },
+  "dependencies": {
+    "@hiszpanski/shared": "workspace:*",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "elysia": "1.4.32",
+    "prisma": "7.10.1",
+    "web-push": "4.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "@types/web-push": "3.6.4",
+    "@xmldom/xmldom": "0.9.12",
+    "typescript": "5.9.3"
+  }
+}
