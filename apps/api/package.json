@@ -14,7 +14,8 @@
     "prisma:migrate": "prisma migrate deploy",
     "prisma:dev": "prisma migrate dev",
     "course:import": "bun scripts/import-course.ts",
-    "audio:report": "bun scripts/audio-report.ts"
+    "audio:report": "bun scripts/audio-report.ts",
+    "learning:reset": "bun scripts/reset-learning.ts"
   },
   "dependencies": {
     "@hiszpanski/shared": "workspace:*",

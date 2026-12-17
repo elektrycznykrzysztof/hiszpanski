@@ -78,6 +78,18 @@ docker compose up -d --build     # new image; migrations run automatically on st
 
 Back up first (below). Migrations are forward-only.
 
+## Clean start (remove own lessons and progress)
+
+Keeps the Aula course lessons, their vocabulary and every MP3 recording; removes the
+lessons you created yourself (and pairs used only by them), all sessions and answers, and
+puts every card back to "new". Back up first; it cannot be undone otherwise.
+
+```bash
+docker compose exec -T db pg_dump -U hiszpanski -Fc hiszpanski > backup-before-reset.dump
+docker compose exec app bun run --cwd apps/api learning:reset         # preview only
+docker compose exec app bun run --cwd apps/api learning:reset --yes   # do it
+```
+
 ## Backup and restore
 
 Lessons, vocabulary, progress **and all MP3 recordings** are in PostgreSQL (`db-data`

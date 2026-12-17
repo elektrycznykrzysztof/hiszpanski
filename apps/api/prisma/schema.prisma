@@ -60,11 +60,13 @@ model Lesson {
   /// Fixed course identifier (e.g. "aula-internacional-plus-1"); null for the user's own lessons.
   sourceId   String?        @map("source_id")
   sourceUnit Int?           @map("source_unit")
+  /// Part of the unit (1..n); a unit is split so no lesson has more than 25 pairs.
+  sourcePart Int?           @map("source_part")
   createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   entries    LessonEntry[]
   sessions   StudySession[]
 
-  @@unique([sourceId, sourceUnit])
+  @@unique([sourceId, sourceUnit, sourcePart])
   @@map("lessons")
 }
 

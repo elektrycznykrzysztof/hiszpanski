@@ -17,7 +17,7 @@ Settings (singleton) · PushSubscription · Counter
 | Table | Purpose | Keys and indexes |
 | --- | --- | --- |
 | `counters` | `lesson_number` counter, incremented with `UPDATE … RETURNING` | PK `name` |
-| `lessons` | number (stable, from the counter), optional title, `source_id` + `source_unit` for course lessons | `number` unique; unique (`source_id`, `source_unit`) |
+| `lessons` | number (stable, from the counter), optional title, `source_id` + `source_unit` + `source_part` for course lessons (max 25 pairs each) | `number` unique; unique (`source_id`, `source_unit`, `source_part`) |
 | `vocabulary_entries` | one Spanish–Polish pair, original spelling + normalised keys, `speech_text` (normalised text read aloud), `needs_review`, `audio_asset_id` | unique (`spanish_key`, `polish_key`); index `polish_key` |
 | `lesson_entries` | pair ↔ lesson link with the lesson's order and `source_page` (printed page) | PK (`lesson_id`, `entry_id`); unique (`lesson_id`, `position`) |
 | `cards` | one per pair and direction (`ES_PL`, `PL_ES`) | unique (`entry_id`, `direction`) |
@@ -52,7 +52,7 @@ Timestamps are `timestamptz` (stored in UTC). `due_day`, `next_due_day` and `las
 | Import commit | One transaction; the lesson row is locked (`FOR UPDATE`), entries/cards/states use `INSERT … ON CONFLICT DO NOTHING`, so parallel imports cannot duplicate anything. Validation errors abort before any write. |
 | Start session | The settings row is locked so only one session becomes `ACTIVE`; a previous active session is marked `ABANDONED` (its grades are already saved). |
 | Check / override / grade | One transaction per request with `SELECT … FOR UPDATE` on the session. The request must target the current item and carry the current `version`; otherwise `409` with the fresh state. A repeated grade of an already graded item returns the state unchanged. `review_events.session_item_id` is unique. The grade, SM-2 update, correction re-queue, stage advance, next question and version bump are committed together. |
-| Course import | One transaction under `pg_advisory_xact_lock(hashtext(source_id))`; lessons found by (`source_id`, `source_unit`), so repeated or parallel imports never create copies. |
+| Course import | One transaction under `pg_advisory_xact_lock(hashtext(source_id))`; lessons found by (`source_id`, `source_unit`, `source_part`), so repeated or parallel imports never create copies. |
 | Audio jobs | One row per recording key (`ON CONFLICT DO NOTHING`); claimed with `UPDATE … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED)` and a 2-minute lock. `request_sent_at` is set before the request; an expired lock becomes `PENDING` (not sent) or `UNCERTAIN` (sent). Bytes + `READY` + entry links are written in one transaction. |
 | Push reminders | `UPDATE push_subscriptions SET last_sent_day = today WHERE last_sent_day IS DISTINCT FROM today` claims the day before sending, so one device gets at most one reminder per day. |
 

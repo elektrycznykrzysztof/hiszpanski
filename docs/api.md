@@ -99,7 +99,7 @@ Imports never contact Azure.
 | --- | --- | --- | --- |
 | GET | `/courses/aula` | – | `CourseOverview`: units, per-lesson stats, `total` (shared texts once), voice, format, `pausedReason` |
 | POST | `/courses/aula/import` | – | `CourseImportResult` `{ lessonsCreated, lessonsUpdated, pairs, entriesCreated, translationsUpdated, speechTextsUpdated, recordingsLinked }`; idempotent, never synthesises |
-| POST | `/courses/aula/audio/generate` | `{ "confirmCost": true }` | `{ "queued", "reused" }` for all 10 lessons at once |
+| POST | `/courses/aula/audio/generate` | `{ "confirmCost": true }` | `{ "queued", "reused" }` for all 44 course lessons at once |
 | POST | `/courses/aula/audio/retry-uncertain` | `{ "acceptRepeatCost": true }` | `{ "queued", "reused" }` |
 
 ## Study sessions

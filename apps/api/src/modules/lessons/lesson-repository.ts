@@ -8,12 +8,14 @@ export interface LessonRow {
   title: string | null
   sourceId: string | null
   sourceUnit: number | null
+  sourcePart: number | null
   createdAt: Date
 }
 
 export interface LessonSourceInput {
   sourceId: string
   sourceUnit: number
+  sourcePart: number
 }
 
 /** Next lesson number from a locked counter row: atomic, gap-free, never derived from COUNT(*). */
@@ -46,7 +48,15 @@ interface CountRow {
 }
 
 export async function listLessonSummaries(db: Db): Promise<LessonSummary[]> {
-  const lessons = await db.lesson.findMany({ orderBy: { number: 'asc' } })
+  // The user's own lessons first, then the course in unit and part order.
+  const lessons = await db.lesson.findMany({
+    orderBy: [
+      { sourceId: { sort: 'asc', nulls: 'first' } },
+      { sourceUnit: { sort: 'asc', nulls: 'first' } },
+      { sourcePart: { sort: 'asc', nulls: 'first' } },
+      { number: 'asc' },
+    ],
+  })
   const counts = await db.$queryRaw<CountRow[]>`
     SELECT le.lesson_id,
            COUNT(DISTINCT le.entry_id) AS pairs,
@@ -59,8 +69,10 @@ export async function listLessonSummaries(db: Db): Promise<LessonSummary[]> {
   return lessons.map((lesson) => toSummary(lesson, byLesson.get(lesson.id)))
 }
 
-export function lessonSource(lesson: Pick<LessonRow, 'sourceId' | 'sourceUnit'>): LessonSource | null {
-  return lesson.sourceId !== null && lesson.sourceUnit !== null ? { id: lesson.sourceId, unit: lesson.sourceUnit } : null
+export function lessonSource(lesson: Pick<LessonRow, 'sourceId' | 'sourceUnit' | 'sourcePart'>): LessonSource | null {
+  return lesson.sourceId !== null && lesson.sourceUnit !== null
+    ? { id: lesson.sourceId, unit: lesson.sourceUnit, part: lesson.sourcePart }
+    : null
 }
 
 export function toSummary(lesson: LessonRow, counts?: Pick<CountRow, 'pairs' | 'new_cards'>): LessonSummary {

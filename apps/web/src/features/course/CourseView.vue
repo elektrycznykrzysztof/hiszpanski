@@ -92,7 +92,7 @@ onBeforeUnmount(() => timer !== null && window.clearTimeout(timer))
     </section>
 
     <section v-if="course.imported" class="card" aria-labelledby="course-lessons">
-      <h2 id="course-lessons">Lekcje</h2>
+      <h2 id="course-lessons">Lekcje (po najwyżej 25 par)</h2>
       <div class="table-scroll">
         <table class="course-table">
           <thead>

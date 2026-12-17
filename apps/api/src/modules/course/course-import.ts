@@ -1,11 +1,11 @@
-import type { CourseImportResult } from '@hiszpanski/shared'
+import { MAX_PAIRS_PER_LESSON, type CourseImportResult } from '@hiszpanski/shared'
 import { inTransaction, type Db, type Tx } from '../../platform/db'
 import { linkReadyRecordings } from '../audio/audio-repository'
 import { ensureCards } from '../import/import-commit'
 import { normalizeForKey, pairKey } from '../import/text-normalize'
 import { insertLesson } from '../lessons/lesson-repository'
 import type { CourseDefinition } from './course-catalog'
-import type { CourseItem } from './course-data'
+import { partTitle, splitIntoParts, type CourseItem } from './course-data'
 
 interface StoredEntry {
   id: number
@@ -32,11 +32,15 @@ function uniqueItems(items: CourseItem[]): CourseItem[] {
   })
 }
 
-async function upsertLesson(tx: Tx, course: CourseDefinition, unit: number, title: string, result: CourseImportResult) {
-  const existing = await tx.lesson.findUnique({ where: { sourceId_sourceUnit: { sourceId: course.sourceId, sourceUnit: unit } } })
+type UnitDefinition = CourseDefinition['units'][number]
+
+async function upsertLesson(tx: Tx, course: CourseDefinition, unit: number, part: number, title: string, result: CourseImportResult) {
+  const existing = await tx.lesson.findUnique({
+    where: { sourceId_sourceUnit_sourcePart: { sourceId: course.sourceId, sourceUnit: unit, sourcePart: part } },
+  })
   if (!existing) {
     result.lessonsCreated++
-    return insertLesson(tx, title, { sourceId: course.sourceId, sourceUnit: unit })
+    return insertLesson(tx, title, { sourceId: course.sourceId, sourceUnit: unit, sourcePart: part })
   }
   result.lessonsUpdated++
   return existing.title === title ? existing : tx.lesson.update({ where: { id: existing.id }, data: { title } })
@@ -109,34 +113,58 @@ async function replaceLinks(tx: Tx, lessonId: number, links: { entryId: number; 
   })
 }
 
-async function importUnit(tx: Tx, course: CourseDefinition, unit: CourseDefinition['units'][number], items: CourseItem[], result: CourseImportResult) {
-  const lesson = await upsertLesson(tx, course, unit.unit, unit.title, result)
+/**
+ * Parts that the unit no longer needs (the data got shorter) lose their pairs; the lesson is
+ * removed unless a session is still running in it.
+ */
+async function dropStaleParts(tx: Tx, course: CourseDefinition, unit: number, parts: number): Promise<void> {
+  const stale = await tx.lesson.findMany({
+    where: { sourceId: course.sourceId, sourceUnit: unit, sourcePart: { gt: parts } },
+    select: { id: true, sessions: { where: { status: 'ACTIVE' }, select: { id: true } } },
+  })
+  for (const lesson of stale) {
+    await tx.lessonEntry.deleteMany({ where: { lessonId: lesson.id } })
+    if (lesson.sessions.length === 0) await tx.lesson.delete({ where: { id: lesson.id } })
+  }
+}
+
+async function importUnit(tx: Tx, course: CourseDefinition, unit: UnitDefinition, items: CourseItem[], result: CourseImportResult) {
   const unique = uniqueItems(items)
   const stored = await tx.vocabularyEntry.findMany({
     where: { spanishKey: { in: unique.map((i) => normalizeForKey(i.spanish)) } },
     select: ENTRY_FIELDS,
   })
   const byPair = new Map(stored.map((e) => [pairKey(e.spanishKey, e.polishKey), e]))
-  const own = await tx.lessonEntry.findMany({ where: { lessonId: lesson.id }, select: { entry: { select: ENTRY_FIELDS } } })
+  // Pairs may move between parts of a unit, so translations are matched across the whole unit.
+  const own = await tx.lessonEntry.findMany({
+    where: { lesson: { sourceId: course.sourceId, sourceUnit: unit.unit } },
+    select: { entry: { select: ENTRY_FIELDS } },
+  })
   const wanted = new Set(unique.map((i) => pairKey(i.spanish, i.polish)))
-  // Only the lesson's entries that are no longer wanted as they are may take a new translation.
+  // Only the unit's entries that are no longer wanted as they are may take a new translation.
   const ownBySpanish = new Map(
     own.map((l) => l.entry).filter((e) => !wanted.has(pairKey(e.spanishKey, e.polishKey))).map((e) => [e.spanishKey, e]),
   )
-  const links: { entryId: number; page: number }[] = []
-  for (const item of unique) {
-    const entry = await resolveEntry(tx, item, byPair, ownBySpanish, result)
-    await syncSpeech(tx, entry, item, result)
-    links.push({ entryId: entry.id, page: item.page })
+  const parts = splitIntoParts(unique, MAX_PAIRS_PER_LESSON)
+  for (const [index, partItems] of parts.entries()) {
+    const part = index + 1
+    const lesson = await upsertLesson(tx, course, unit.unit, part, partTitle(unit.title, part, parts.length), result)
+    const links: { entryId: number; page: number }[] = []
+    for (const item of partItems) {
+      const entry = await resolveEntry(tx, item, byPair, ownBySpanish, result)
+      await syncSpeech(tx, entry, item, result)
+      links.push({ entryId: entry.id, page: item.page })
+    }
+    await replaceLinks(tx, lesson.id, links)
+    await ensureCards(tx, links.map((l) => l.entryId))
+    result.pairs += links.length
   }
-  await replaceLinks(tx, lesson.id, links)
-  await ensureCards(tx, links.map((l) => l.entryId))
-  result.pairs += links.length
+  await dropStaleParts(tx, course, unit.unit, parts.length)
 }
 
 /**
- * Idempotent: lessons are found by (source id, unit), so a re-import updates the same lessons
- * and never creates copies. Progress, sessions and recordings are kept. Never synthesizes.
+ * Idempotent: each unit is split into lessons of at most 25 pairs, found by (source id, unit,
+ * part), so a re-import updates the same lessons and never creates copies. Progress, sessions and recordings are kept. Never synthesizes.
  */
 export async function importCourse(db: Db, course: CourseDefinition, items: CourseItem[]): Promise<CourseImportResult> {
   const result = emptyResult()
