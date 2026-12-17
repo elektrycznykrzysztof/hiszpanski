@@ -5,10 +5,10 @@ export interface TtsConfig {
   /** Override of the Azure endpoint; used only to point tests at a local mock. */
   azureEndpoint: string | null
   voice: string
-  normalRate: string
-  slowRate: string
-  cacheEnabled: boolean
-  storagePath: string
+  /** Prosody rate sent to Azure; one recording per text, slow playback is done in the browser. */
+  rate: string
+  /** Read-only folder with MP3 files of the previous version, imported once into the database. */
+  legacyAudioPath: string
   browserFallback: boolean
   concurrency: number
   timeoutMs: number
@@ -48,12 +48,6 @@ function integer(env: Env, name: string, fallback: number): number {
   return Number.isFinite(value) && value > 0 ? value : fallback
 }
 
-function flag(env: Env, name: string, fallback: boolean): boolean {
-  const value = env[name]?.trim().toLowerCase()
-  if (value === undefined || value === '') return fallback
-  return value === 'true' || value === '1' || value === 'yes'
-}
-
 function rate(env: Env, name: string, fallback: string): string {
   const value = text(env, name, fallback)
   const parsed = Number(value)
@@ -68,10 +62,8 @@ export function loadTtsConfig(env: Env): TtsConfig {
     azureRegion: optional(env, 'AZURE_SPEECH_REGION'),
     azureEndpoint: optional(env, 'AZURE_TTS_ENDPOINT'),
     voice: text(env, 'TTS_SPANISH_VOICE', 'es-ES-AlvaroNeural'),
-    normalRate: rate(env, 'TTS_NORMAL_RATE', '1.0'),
-    slowRate: rate(env, 'TTS_SLOW_RATE', '0.85'),
-    cacheEnabled: flag(env, 'TTS_CACHE_ENABLED', true),
-    storagePath: text(env, 'TTS_STORAGE_PATH', '/data/audio'),
+    rate: rate(env, 'TTS_RATE', text(env, 'TTS_NORMAL_RATE', '1.0')),
+    legacyAudioPath: text(env, 'TTS_LEGACY_AUDIO_PATH', '/data/audio'),
     browserFallback: text(env, 'TTS_FALLBACK', 'browser') === 'browser',
     concurrency: integer(env, 'TTS_CONCURRENCY', 2),
     timeoutMs: integer(env, 'TTS_TIMEOUT_MS', 15_000),

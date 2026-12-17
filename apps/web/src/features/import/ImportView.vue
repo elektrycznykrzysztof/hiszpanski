@@ -77,7 +77,6 @@ function cancel(): void {
       <li>Dodane pary: {{ result.added }}</li>
       <li>Pominięte (już były lub powtórzone): {{ result.skippedDuplicates }}</li>
       <li v-if="result.linkedFromOtherLessons">Powiązane z innymi lekcjami: {{ result.linkedFromOtherLessons }}</li>
-      <li v-if="result.audioJobsQueued">Nagrania w kolejce: {{ result.audioJobsQueued }}</li>
     </ul>
     <RouterLink :to="`/lessons/${number}`" class="btn btn-primary">Przejdź do lekcji</RouterLink>
   </section>
@@ -99,9 +98,11 @@ function cancel(): void {
         <span class="badge badge-error">✖ Błędne: {{ preview.counts.invalid }}</span>
         <span class="badge badge-dup">≡ Powtórzone: {{ preview.counts.duplicate }}</span>
       </p>
-      <p v-if="preview.audio.willSynthesize" class="alert alert-warning">
-        Brakujące nagrania wymowy: {{ preview.audio.missingRecordings }}. Po zatwierdzeniu importu hiszpańskie teksty zostaną
-        wysłane do Azure Speech, co może generować koszt. Tłumaczenia nie są wysyłane.
+      <p class="hint">
+        Import nie wysyła niczego do Azure.
+        <template v-if="preview.audio.readyRecordings">
+          Gotowe nagrania z innych lekcji zostaną użyte dla {{ preview.audio.readyRecordings }} tekstów.
+        </template>
       </p>
       <ol class="import-lines">
         <ImportLineRow v-for="line in lines" :key="line.lineNumber" :line="line" />

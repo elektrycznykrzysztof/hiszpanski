@@ -30,11 +30,13 @@ services:
       HOST: 0.0.0.0
       PORT: 3000
       WEB_DIST_PATH: /app/apps/web/dist
-      TTS_STORAGE_PATH: /data/audio
+      TTS_LEGACY_AUDIO_PATH: /data/audio
     ports:
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"
     volumes:
-      - audio-data:/data/audio
+      # MP3 files of the previous version: read-only, imported into the database on start.
+      # Recordings, lessons and progress all live in db-data; one database backup covers them.
+      - audio-data:/data/audio:ro
 
 volumes:
   db-data:

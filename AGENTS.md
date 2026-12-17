@@ -6,7 +6,8 @@ Guidance for anyone (human or coding agent) changing this repository.
 
 A single-user web app for a Polish speaker learning Spanish on a computer and a phone: own
 lessons, TXT import of Spanish–Polish pairs, two-direction flashcards, SM-2 based reviews,
-pronunciation recordings (Azure Neural TTS with browser fallback) and SSML export. The server
+pronunciation recordings (Azure Neural TTS stored in PostgreSQL, browser fallback), the
+Aula Internacional Plus 1 course (units 0–9) as bundled lessons, and SSML export. The server
 database is the only source of truth for progress on all devices.
 
 ## Foundations
@@ -43,7 +44,12 @@ docs/                            documentation (keep in sync with behaviour)
 - Comments only for non-obvious decisions or constraints.
 - Inject the clock and randomness; never read the system date inside scheduling logic.
 - Share in `packages/shared` only what both apps really use.
-- Never expose `AZURE_SPEECH_KEY` (not in Vite env, logs, responses, images or the repo).
+- Never expose `AZURE_SPEECH_KEY` (not in Vite env, logs, responses, images, the database or the repo).
+- Azure is called only from the audio worker, only for approved course jobs. Imports,
+  previews, playback, SSML export, reports and tests must never synthesise. Never resend an
+  `UNCERTAIN` job without the user's explicit consent; never replace a `READY` recording.
+- Course data lives in `apps/api/prisma/course/*.txt` (see [docs/course.md](docs/course.md));
+  keep units 0–9 only and pages inside each unit's range.
 
 ## Migrations
 
@@ -75,6 +81,7 @@ Behaviour changes must update the matching document in the same change:
 - [docs/database.md](docs/database.md)
 - [docs/learning.md](docs/learning.md)
 - [docs/import-and-ssml.md](docs/import-and-ssml.md)
+- [docs/course.md](docs/course.md)
 - [docs/audio.md](docs/audio.md)
 - [docs/api.md](docs/api.md)
 - [docs/deployment.md](docs/deployment.md)

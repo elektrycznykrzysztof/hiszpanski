@@ -2,7 +2,9 @@ import type {
   AudioConfig,
   CheckRequest,
   DashboardStats,
-  FillMissingResult,
+  CourseImportResult,
+  CourseOverview,
+  GenerateAudioResult,
   GradeRequest,
   ImportCommitResult,
   ImportPairInput,
@@ -28,7 +30,14 @@ export const api = {
   lesson: (number: number) => client.get<LessonDetail>(`/lessons/${number}`),
   previewImport: (number: number, file: ArrayBuffer) => client.upload<ImportPreview>(`/lessons/${number}/import/preview`, file),
   commitImport: (number: number, pairs: ImportPairInput[]) => client.post<ImportCommitResult>(`/lessons/${number}/import`, { pairs }),
-  fillAudio: (number: number) => client.post<FillMissingResult>(`/lessons/${number}/audio/fill`),
+  generateLessonAudio: (number: number) =>
+    client.post<GenerateAudioResult>(`/lessons/${number}/audio/generate`, { confirmCost: true }),
+  retryLessonUncertain: (number: number) =>
+    client.post<GenerateAudioResult>(`/lessons/${number}/audio/retry-uncertain`, { acceptRepeatCost: true }),
+  course: () => client.get<CourseOverview>('/courses/aula'),
+  importCourse: () => client.post<CourseImportResult>('/courses/aula/import'),
+  generateCourseAudio: () => client.post<GenerateAudioResult>('/courses/aula/audio/generate', { confirmCost: true }),
+  retryCourseUncertain: () => client.post<GenerateAudioResult>('/courses/aula/audio/retry-uncertain', { acceptRepeatCost: true }),
   audioConfig: () => client.get<AudioConfig>('/audio/config'),
   startLearning: (number: number) => client.post<SessionState>(`/lessons/${number}/learn`),
   startReview: () => client.post<StartReviewResult>('/sessions/review'),
@@ -49,6 +58,7 @@ export function ssmlUrl(number: number, profile: SsmlProfile): string {
   return `/api/lessons/${number}/ssml${profile === 'custom' ? '?profile=custom' : ''}`
 }
 
-export function audioUrl(entryId: number, variant: 'normal' | 'slow'): string {
-  return `/api/audio/entries/${entryId}/${variant}`
+/** One stored MP3 per entry; "Wolniej" and "Powtórz" reuse it in the browser. */
+export function audioUrl(entryId: number): string {
+  return `/api/audio/entries/${entryId}`
 }

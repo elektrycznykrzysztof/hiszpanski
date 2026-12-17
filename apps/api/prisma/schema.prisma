@@ -41,6 +41,8 @@ enum AssetStatus {
   PROCESSING
   READY
   FAILED
+  /// The request reached Azure but the outcome is unknown; never re-sent automatically.
+  UNCERTAIN
 }
 
 /// Monotonic counters (e.g. lesson numbers). Incremented with UPDATE ... RETURNING under a row lock.
@@ -52,13 +54,17 @@ model Counter {
 }
 
 model Lesson {
-  id        Int            @id @default(autoincrement())
-  number    Int            @unique
-  title     String?
-  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  entries   LessonEntry[]
-  sessions  StudySession[]
+  id         Int            @id @default(autoincrement())
+  number     Int            @unique
+  title      String?
+  /// Fixed course identifier (e.g. "aula-internacional-plus-1"); null for the user's own lessons.
+  sourceId   String?        @map("source_id")
+  sourceUnit Int?           @map("source_unit")
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  entries    LessonEntry[]
+  sessions   StudySession[]
 
+  @@unique([sourceId, sourceUnit])
   @@map("lessons")
 }
 
@@ -70,6 +76,13 @@ model VocabularyEntry {
   polish     String
   spanishKey String        @map("spanish_key")
   polishKey  String        @map("polish_key")
+  /// Text read aloud by the TTS voice (no slashes, brackets or grammar labels).
+  speechText   String              @map("speech_text")
+  /// Unresolved item: shown for review and never sent to synthesis.
+  needsReview  Boolean             @default(false) @map("needs_review")
+  /// The recording used for playback; kept when voice settings change later.
+  audioAssetId Int?                @map("audio_asset_id")
+  audioAsset   PronunciationAsset? @relation(fields: [audioAssetId], references: [id], onDelete: SetNull)
   createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   lessons    LessonEntry[]
   cards      Card[]
@@ -83,6 +96,8 @@ model LessonEntry {
   lessonId Int             @map("lesson_id")
   entryId  Int             @map("entry_id")
   position Int
+  /// Printed page of the source book (course lessons only).
+  sourcePage Int?          @map("source_page")
   addedAt  DateTime        @default(now()) @map("added_at") @db.Timestamptz(3)
   lesson   Lesson          @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   entry    VocabularyEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
@@ -198,6 +213,8 @@ model Settings {
   timeZone        String  @default("Europe/Warsaw") @map("time_zone")
   reminderEnabled Boolean @default(true) @map("reminder_enabled")
   reminderTime    String  @default("19:00") @map("reminder_time")
+  /// Set when Azure rejected the credentials; the synthesis queue waits until the user resumes it.
+  audioPausedReason String? @map("audio_paused_reason")
 
   @@map("settings")
 }
@@ -214,24 +231,29 @@ model PushSubscription {
   @@map("push_subscriptions")
 }
 
-/// One MP3 variant of one Spanish text. `key` is the SHA-256 recording key (also the file name).
+/// One recorded utterance. `key` is the SHA-256 recording key; the MP3 bytes live in `audio`.
 model PronunciationAsset {
-  id            Int         @id @default(autoincrement())
-  key           String      @unique
+  id            Int               @id @default(autoincrement())
+  key           String            @unique
   text          String
-  variant       String
   provider      String
   voice         String
   rate          String
   format        String
-  status        AssetStatus @default(PENDING)
-  attempts      Int         @default(0)
-  nextAttemptAt DateTime    @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
-  lockedUntil   DateTime?   @map("locked_until") @db.Timestamptz(3)
-  lastError     String?     @map("last_error")
-  byteSize      Int?        @map("byte_size")
-  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  status        AssetStatus       @default(PENDING)
+  attempts      Int               @default(0)
+  nextAttemptAt DateTime          @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  lockedUntil   DateTime?         @map("locked_until") @db.Timestamptz(3)
+  /// Set right before the request is sent; distinguishes "never sent" from "outcome unknown".
+  requestSentAt DateTime?         @map("request_sent_at") @db.Timestamptz(3)
+  lastError     String?           @map("last_error")
+  audio         Bytes?
+  byteSize      Int?              @map("byte_size")
+  checksum      String?
+  readyAt       DateTime?         @map("ready_at") @db.Timestamptz(3)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  entries       VocabularyEntry[]
 
   @@index([status, nextAttemptAt])
   @@map("pronunciation_assets")

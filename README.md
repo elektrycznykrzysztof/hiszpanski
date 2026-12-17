@@ -17,8 +17,11 @@ docker compose up -d --build
 
 Otwórz <http://localhost:3000>. „Dodaj lekcję” → w lekcji „Importuj TXT” (jedna para w wierszu:
 `Buenos días - Dzień dobry`) → podgląd → „Zatwierdź import” → „Ucz się nowych par”.
-Nagrania Azure: wpisz `AZURE_SPEECH_KEY` i `AZURE_SPEECH_REGION` w `.env`, `docker compose up -d`,
-w lekcji „Uzupełnij brakujące nagrania”. SSML: w lekcji „Pobierz SSML (.txt)”.
+Kurs Aula Internacional Plus 1 (rozdziały 0–9): na stronie głównej „Otwórz kurs” → „Importuj
+kurs (Aula 0–9)”. Nagrania Azure: wpisz `AZURE_SPEECH_KEY` i `AZURE_SPEECH_REGION` w `.env`,
+`docker compose up -d`, na stronie kursu sprawdź podsumowanie (liczba tekstów i znaków) i
+kliknij „Wygeneruj brakujące nagrania” → „Tak, wygeneruj”. Nagrania są zapisywane w bazie;
+jedna kopia bazy (`pg_dump`) obejmuje lekcje, postępy i nagrania. SSML: w lekcji „Pobierz SSML (.txt)”.
 
 ## Quick start (EN)
 
@@ -38,9 +41,10 @@ Phone access, HTTPS, Web Push, backups: [docs/deployment.md](docs/deployment.md)
 - [docs/database.md](docs/database.md) — data model, migrations, write consistency
 - [docs/learning.md](docs/learning.md) — stages, grades, SM-2, ranking, resume rules
 - [docs/import-and-ssml.md](docs/import-and-ssml.md) — TXT format, validation, SSML profiles
-- [docs/audio.md](docs/audio.md) — Azure Speech, costs, queue, retries, fallback
+- [docs/course.md](docs/course.md) — Aula Internacional Plus 1, units 0–9: data, import
+- [docs/audio.md](docs/audio.md) — Azure Speech, recordings in PostgreSQL, costs, queue, retries, fallback
 - [docs/api.md](docs/api.md) — REST endpoints and errors
-- [docs/deployment.md](docs/deployment.md) — Docker, phone, HTTPS, notifications, backups
+- [docs/deployment.md](docs/deployment.md) — Docker, phone, HTTPS, notifications, backups (one database dump)
 
 ## Development
 

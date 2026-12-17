@@ -17,6 +17,8 @@ defineProps<{ pairs: LessonPair[]; number: number }>()
     <ol v-else class="pair-list">
       <li v-for="pair in pairs" :key="pair.entryId">
         <span lang="es">{{ pair.spanish }}</span> - <span lang="pl">{{ pair.polish }}</span>
+        <small v-if="pair.sourcePage !== null" class="hint"> · s. {{ pair.sourcePage }}</small>
+        <small v-if="pair.needsReview" class="badge badge-dup">do weryfikacji</small>
         <small v-if="pair.sharedWith.length" class="hint">
           (także w lekcji {{ pair.sharedWith.join(', ') }} — wspólna historia nauki)
         </small>

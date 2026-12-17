@@ -12,7 +12,7 @@ Base path `/api`, JSON unless stated. Types are defined in
 | 400 | `validation` | malformed body/params, invalid reminder time or time zone |
 | 404 | `not_found`, `audio_unavailable` | unknown lesson/session/item; recording not ready (client falls back to the browser voice) |
 | 409 | `conflict` | stale session `version` or not the current card — `details` holds the current `SessionState` |
-| 409 | `audio_unavailable` | „fill missing” while Azure synthesis is off |
+| 409 | `audio_unavailable` | generation while Azure synthesis is off, or for a lesson outside the course |
 | 413 | `payload_too_large` | file > 256 KB or > 2000 pairs |
 | 422 | `invalid_encoding` | file is not UTF-8 |
 | 422 | `import_invalid` | commit contains invalid pairs — `details: [{ lineNumber, reason }]` |
@@ -46,8 +46,12 @@ Not protected by Basic auth.
 ```json
 { "number": 1, "title": "Powitania", "displayName": "Lekcja 1 — Powitania", "pairCount": 4,
   "newCardCount": 8, "createdAt": "2026-03-02T09:00:00.000Z",
-  "pairs": [{ "entryId": 1, "position": 1, "spanish": "Buenos días", "polish": "Dzień dobry", "sharedWith": [] }],
-  "audio": { "mode": "azure", "synthesisAvailable": false, "ready": 0, "missing": 8, "queued": 0, "failed": 0, "pausedReason": null } }
+  "source": null,
+  "pairs": [{ "entryId": 1, "position": 1, "spanish": "Buenos días", "polish": "Dzień dobry", "sourcePage": null,
+              "needsReview": false, "sharedWith": [] }],
+  "audio": { "pairs": 4, "needsReview": 0, "utterances": 4, "ready": 0, "missing": 4, "missingCharacters": 61,
+             "pending": 0, "uncertain": 0, "failed": 0, "reusedPairs": 0, "mode": "azure",
+             "synthesisAvailable": true, "generationAllowed": false, "pausedReason": null } }
 ```
 
 ## Import
@@ -61,11 +65,16 @@ Not protected by Basic auth.
 { "lines": [{ "lineNumber": 3, "raw": "sin separador", "spanish": "", "polish": "", "status": "error",
               "reason": "Brak separatora „ - ” otoczonego spacjami", "duplicateOf": null, "linkedLessons": [] }],
   "counts": { "valid": 4, "invalid": 1, "duplicate": 0 },
-  "audio": { "willSynthesize": true, "missingRecordings": 8, "uniqueTexts": 4 } }
+  "audio": { "uniqueTexts": 4, "readyRecordings": 1 } }
 ```
 
 ```json
-{ "added": 4, "skippedDuplicates": 0, "linkedFromOtherLessons": 0, "audioJobsQueued": 8 }
+{ "added": 4, "skippedDuplicates": 0, "linkedFromOtherLessons": 0 }
+```
+
+Imports never contact Azure.
+
+```json
 ```
 
 ## SSML export
@@ -78,10 +87,20 @@ Not protected by Basic auth.
 
 | Method | Path | Response |
 | --- | --- | --- |
-| GET | `/audio/config` | `{ "mode": "azure", "synthesisAvailable": true, "browserFallback": true, "normalRate": 1, "slowRate": 0.85 }` |
-| GET | `/audio/entries/:entryId/:variant` (`normal`\|`slow`) | `200`/`206 audio/mpeg` (Range supported) or `404 audio_unavailable` |
-| GET | `/lessons/:number/audio` | `LessonAudioStatus` |
-| POST | `/lessons/:number/audio/fill` | `{ "queued": 1 }` |
+| GET | `/audio/config` | `{ "mode": "azure", "synthesisAvailable": true, "browserFallback": true, "slowPlaybackRate": 0.85 }` |
+| GET | `/audio/entries/:entryId` | stored MP3: `200`/`206 audio/mpeg` (Range, ETag) or `404 audio_unavailable` with `details.state` = `missing`\|`pending`\|`uncertain`\|`failed`\|`review`. Never synthesises. |
+| GET | `/lessons/:number/audio` | `LessonAudioStatus` (stats as above) |
+| POST | `/lessons/:number/audio/generate` | body `{ "confirmCost": true }` → `{ "queued": 53, "reused": 0 }`; course lessons only (`409` otherwise or without a key, `400` without consent) |
+| POST | `/lessons/:number/audio/retry-uncertain` | body `{ "acceptRepeatCost": true }` → `{ "queued": 1, "reused": 0 }` |
+
+## Course (Aula Internacional Plus 1, units 0–9)
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| GET | `/courses/aula` | – | `CourseOverview`: units, per-lesson stats, `total` (shared texts once), voice, format, `pausedReason` |
+| POST | `/courses/aula/import` | – | `CourseImportResult` `{ lessonsCreated, lessonsUpdated, pairs, entriesCreated, translationsUpdated, speechTextsUpdated, recordingsLinked }`; idempotent, never synthesises |
+| POST | `/courses/aula/audio/generate` | `{ "confirmCost": true }` | `{ "queued", "reused" }` for all 10 lessons at once |
+| POST | `/courses/aula/audio/retry-uncertain` | `{ "acceptRepeatCost": true }` | `{ "queued", "reused" }` |
 
 ## Study sessions
 

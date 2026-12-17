@@ -15,7 +15,7 @@ watch(
 <template>
   <div class="pronunciation" role="group" aria-label="Wymowa hiszpańska">
     <button type="button" class="btn btn-secondary" :disabled="!enabled" @click="play(entryId, text, 'normal')">
-      🔊 Normalnie
+      🔊 Odtwórz
     </button>
     <button type="button" class="btn btn-secondary" :disabled="!enabled" @click="play(entryId, text, 'slow')">
       🐢 Wolniej

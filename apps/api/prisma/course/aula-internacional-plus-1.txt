@@ -1,0 +1,990 @@
+# Aula Internacional Plus 1 — vocabulary for units 0–9 (printed page numbers).
+# Format: unit|page|spanish|polish[|speech text][|review]
+# Empty speech text = same as spanish. "review" = unresolved item: kept for review, never synthesised.
+0|10|Hola|Cześć
+0|10|Me llamo Anderson.|Nazywam się Anderson.
+0|10|¿Y tú?|A ty?
+0|10|¿Cómo te llamas?|Jak masz na imię?
+0|10|Me llamo Giovanna.|Mam na imię Giovanna.
+0|11|¿Qué tal?|Co słychać?
+0|11|¿Cómo estás?|Jak się masz?
+0|11|Buenos días|Dzień dobry
+0|11|Buenas tardes|Dzień dobry (po południu)
+0|11|Buenas noches|Dobry wieczór
+0|11|¡Adiós!|Do widzenia!
+0|11|¡Hasta luego!|Na razie!
+0|11|¡Hasta pronto!|Do zobaczenia wkrótce!
+0|11|Chao|Cześć (na pożegnanie)
+0|11|uno|jeden
+0|11|dos|dwa
+0|11|tres|trzy
+0|11|cuatro|cztery
+0|11|cinco|pięć
+0|11|seis|sześć
+0|11|siete|siedem
+0|11|ocho|osiem
+0|11|nueve|dziewięć
+0|11|diez|dziesięć
+0|11|el alfabeto|alfabet
+0|11|la letra|litera
+0|11|¿Cómo se escribe?|Jak to się pisze?
+0|12|la silla|krzesło
+0|12|la mesa|stół
+0|12|la pizarra|tablica
+0|12|el proyector|rzutnik
+0|12|el libro|książka
+0|12|la hoja de papel|kartka papieru
+0|12|la papelera|kosz na śmieci
+0|12|el bolígrafo|długopis
+0|12|la mochila|plecak
+0|12|la tableta|tablet
+0|12|el ordenador|komputer
+0|12|el estuche|piórnik
+0|12|el cuaderno|zeszyt
+0|12|la clase|klasa; zajęcia
+0|12|¿Cómo se dice esto en español?|Jak to się mówi po hiszpańsku?
+0|12|¿Qué significa ordenador?|Co znaczy „ordenador”?
+0|12|¿Cómo se pronuncia pizarra?|Jak się wymawia „pizarra”?
+0|13|¿Qué significa vale?|Co znaczy „vale”?
+0|13|¿Cómo se escribe ventana?|Jak się pisze „ventana”?
+0|13|la ventana|okno
+0|13|¿Con be o con uve?|Przez „b” czy przez „v”?
+0|13|¿Puedes hablar más alto, por favor?|Możesz mówić głośniej?
+0|13|¿Puedes hablar más despacio, por favor?|Możesz mówić wolniej?
+0|13|¿Cómo dices?|Słucham? Co mówisz?
+0|13|¿Puedes repetir, por favor?|Możesz powtórzyć?
+0|13|Lo siento, no hablo japonés.|Przykro mi, nie mówię po japońsku.
+0|13|Gracias|Dziękuję
+0|13|por favor|proszę
+1|22|Buenos días.|Dzień dobry.
+1|22|Buenas tardes.|Dzień dobry (po południu).
+1|22|Buenas noches.|Dobry wieczór. Dobranoc.
+1|22|¡Hola!|Cześć!
+1|22|Hola, ¿qué tal?|Cześć, co słychać?
+1|22|Hola, ¿cómo estás?|Cześć, jak się masz?
+1|22|¡Adiós!|Do widzenia!
+1|22|¡Hasta luego!|Na razie!
+1|22|cero|zero
+1|22|uno|jeden
+1|22|dos|dwa
+1|22|tres|trzy
+1|22|cuatro|cztery
+1|22|cinco|pięć
+1|22|seis|sześć
+1|22|siete|siedem
+1|22|ocho|osiem
+1|22|nueve|dziewięć
+1|22|diez|dziesięć
+1|22|once|jedenaście
+1|22|doce|dwanaście
+1|22|trece|trzynaście
+1|22|catorce|czternaście
+1|22|quince|piętnaście
+1|22|dieciséis|szesnaście
+1|22|diecisiete|siedemnaście
+1|22|dieciocho|osiemnaście
+1|22|diecinueve|dziewiętnaście
+1|22|veinte|dwadzieścia
+1|22|veintiuno|dwadzieścia jeden
+1|22|veintidós|dwadzieścia dwa
+1|22|veintitrés|dwadzieścia trzy
+1|22|veinticuatro|dwadzieścia cztery
+1|22|veinticinco|dwadzieścia pięć
+1|22|veintiséis|dwadzieścia sześć
+1|22|veintisiete|dwadzieścia siedem
+1|22|veintiocho|dwadzieścia osiem
+1|22|veintinueve|dwadzieścia dziewięć
+1|22|treinta|trzydzieści
+1|22|treinta y uno|trzydzieści jeden
+1|22|treinta y dos|trzydzieści dwa
+1|22|cuarenta|czterdzieści
+1|22|cincuenta|pięćdziesiąt
+1|22|sesenta|sześćdziesiąt
+1|22|setenta|siedemdziesiąt
+1|22|ochenta|osiemdziesiąt
+1|22|noventa|dziewięćdziesiąt
+1|22|noventa y nueve|dziewięćdziesiąt dziewięć
+1|22|cien|sto
+1|22|el nombre|imię
+1|22|el apellido|nazwisko
+1|22|los apellidos|nazwiska
+1|22|la edad|wiek
+1|22|el móvil|komórka
+1|22|el celular|komórka (Ameryka Łacińska)
+1|22|el correo electrónico|e-mail; poczta elektroniczna
+1|22|el número de teléfono|numer telefonu
+1|22|el científico|naukowiec
+1|22|la científica|naukowczyni
+1|22|el cocinero|kucharz
+1|22|la cocinera|kucharka
+1|22|el estudiante|student
+1|22|la estudiante|studentka
+1|22|el diseñador de moda|projektant mody
+1|22|la diseñadora de moda|projektantka mody
+1|22|el periodista|dziennikarz
+1|22|la periodista|dziennikarka
+1|22|el profesor|nauczyciel
+1|22|la profesora|nauczycielka
+1|22|el traductor|tłumacz
+1|22|la traductora|tłumaczka
+1|22|el enfermero|pielęgniarz
+1|22|la enfermera|pielęgniarka
+1|22|el camarero|kelner
+1|22|la camarera|kelnerka
+1|22|el secretario|sekretarz
+1|22|la secretaria|sekretarka
+1|22|el deportista|sportowiec
+1|22|la deportista|sportsmenka
+1|22|el comercial|przedstawiciel handlowy
+1|22|la comercial|przedstawicielka handlowa
+1|22|una universidad|uniwersytet
+1|22|un gimnasio|siłownia
+1|22|un laboratorio|laboratorium
+1|22|un hospital|szpital
+1|22|un periódico|gazeta
+1|22|un bar|bar
+1|22|un restaurante|restauracja
+1|22|un taller|warsztat
+1|22|un banco|bank
+1|22|una empresa de transportes|firma transportowa
+1|22|una empresa de telecomunicaciones|firma telekomunikacyjna
+1|22|un despacho de abogados|kancelaria adwokacka
+1|22|un despacho de arquitectura|biuro architektoniczne
+1|22|una agencia de publicidad|agencja reklamowa
+1|22|una agencia de viajes|biuro podróży
+1|22|una tienda|sklep
+1|22|un supermercado|supermarket
+1|22|una escuela de lenguas|szkoła językowa
+1|22|una escuela de yoga|szkoła jogi
+1|23|italiano|Włoch; włoski
+1|23|italiana|Włoszka; włoska
+1|23|brasileño|Brazylijczyk; brazylijski
+1|23|brasileña|Brazylijka; brazylijska
+1|23|argentino|Argentyńczyk; argentyński
+1|23|argentina|Argentynka; argentyńska
+1|23|alemán|Niemiec; niemiecki
+1|23|alemana|Niemka; niemiecka
+1|23|inglés|Anglik; angielski
+1|23|inglesa|Angielka; angielska
+1|23|francés|Francuz; francuski
+1|23|francesa|Francuzka; francuska
+1|23|portugués|Portugalczyk; portugalski
+1|23|portuguesa|Portugalka; portugalska
+1|23|español|Hiszpan; hiszpański
+1|23|española|Hiszpanka; hiszpańska
+1|23|belga|Belg; Belgijka; belgijski
+1|23|marroquí|Marokańczyk; Marokanka; marokański
+1|23|estadounidense|Amerykanin; Amerykanka (z USA)
+1|23|canadiense|Kanadyjczyk; Kanadyjka; kanadyjski
+1|23|el juez|sędzia
+1|23|la jueza|sędzina
+1|23|el policía|policjant
+1|23|la policía|policjantka
+1|23|el modelo|model
+1|23|la modelo|modelka
+1|23|yo|ja
+1|23|tú|ty
+1|23|usted|pan; pani
+1|23|él|on
+1|23|ella|ona
+1|23|nosotros|my (mężczyźni lub grupa mieszana)
+1|23|nosotras|my (kobiety)
+1|23|vosotros|wy (mężczyźni lub grupa mieszana)
+1|23|vosotras|wy (kobiety)
+1|23|ustedes|państwo
+1|23|ellos|oni
+1|23|ellas|one
+1|23|ser|być
+1|23|tener|mieć
+1|23|llamarse|nazywać się
+1|23|soy|jestem
+1|23|eres|jesteś
+1|23|tengo|mam
+1|23|tienes|masz
+1|23|me llamo|nazywam się
+1|23|te llamas|nazywasz się
+1|23|se llama|nazywa się
+1|23|¿Cómo se llama?|Jak się pan nazywa? Jak się pani nazywa?
+1|23|¿Cuál es tu nombre?|Jak masz na imię?
+1|23|¿Cuál es tu apellido?|Jak masz na nazwisko?
+1|23|¿De dónde eres?|Skąd jesteś?
+1|23|¿De dónde es?|Skąd pan jest? Skąd pani jest?
+1|23|Soy alemán.|Jestem Niemcem.
+1|23|Soy de Berlín.|Jestem z Berlina.
+1|23|¿Eres francesa?|Jesteś Francuzką?
+1|23|No, soy italiana.|Nie, jestem Włoszką.
+1|23|¿Cuántos años tienes?|Ile masz lat?
+1|23|Tengo veintitrés años.|Mam dwadzieścia trzy lata.
+1|23|¿Tienes móvil?|Masz komórkę?
+1|23|¿Tienes correo electrónico?|Masz e-mail?
+1|23|¿En qué trabajas?|Gdzie pracujesz? Czym się zajmujesz zawodowo?
+1|23|¿A qué te dedicas?|Czym się zajmujesz?
+1|23|Soy estudiante.|Jestem studentem.
+1|23|Trabajo en un banco.|Pracuję w banku.
+1|23|Trabajo de camarero.|Pracuję jako kelner.
+1|23|Trabajo como recepcionista en un hotel.|Pracuję jako recepcjonista w hotelu.
+2|36|la historia|historia
+2|36|la comida|jedzenie
+2|36|la música|muzyka
+2|36|la literatura|literatura
+2|36|la naturaleza|przyroda
+2|36|los pueblos y las ciudades|wsie i miasta
+2|36|el arte|sztuka
+2|36|el cine|kino
+2|36|la vida nocturna|życie nocne
+2|36|ir a un concierto|iść na koncert
+2|36|ir a un museo|iść do muzeum
+2|36|ir a una exposición|iść na wystawę
+2|36|ir a la playa|iść na plażę
+2|36|ir al cine|iść do kina
+2|36|ir al teatro|iść do teatru
+2|36|ir de compras|iść na zakupy
+2|36|ir de excursión|jechać na wycieczkę
+2|36|salir a cenar|wyjść na kolację
+2|36|salir a bailar|wyjść potańczyć
+2|36|salir de noche|wychodzić wieczorem
+2|36|salir con amigos|wychodzić z przyjaciółmi
+2|36|salir con mis compañeros|wychodzić z kolegami
+2|36|hacer un curso de teatro|robić kurs teatralny
+2|36|hacer un intercambio con un nativo|robić wymianę językową z native speakerem
+2|36|hacer ejercicios de gramática|robić ćwiczenia z gramatyki
+2|36|hacer fotos|robić zdjęcia
+2|36|ver la televisión|oglądać telewizję
+2|36|ver una serie|oglądać serial
+2|36|ver una película|oglądać film
+2|36|escuchar música|słuchać muzyki
+2|36|escuchar la radio|słuchać radia
+2|36|escuchar un pódcast|słuchać podcastu
+2|36|leer el periódico|czytać gazetę
+2|36|leer una revista|czytać czasopismo
+2|36|leer un libro|czytać książkę
+2|36|escribir un mensaje|pisać wiadomość
+2|36|escribir un texto|pisać tekst
+2|36|escribir un diario|pisać pamiętnik
+2|36|hablar un idioma|mówić w jakimś języku
+2|36|hablar español|mówić po hiszpańsku
+2|36|hablar con nativos|rozmawiać z native speakerami
+2|36|hablar con hispanohablantes|rozmawiać z hiszpańskojęzycznymi osobami
+2|36|visitar páginas web|odwiedzać strony internetowe
+2|36|visitar lugares históricos|zwiedzać miejsca historyczne
+2|36|visitar a la familia|odwiedzać rodzinę
+2|36|visitar a los amigos|odwiedzać przyjaciół
+2|36|practicar la pronunciación|ćwiczyć wymowę
+2|36|practicar español|ćwiczyć hiszpański
+2|36|jugar a videojuegos|grać w gry wideo
+2|36|jugar al fútbol|grać w piłkę nożną
+2|36|jugar al tenis|grać w tenisa
+2|36|aprender un idioma|uczyć się języka
+2|36|aprender idiomas|uczyć się języków
+2|36|aprender inglés|uczyć się angielskiego
+2|36|aprender a bailar|uczyć się tańczyć
+2|36|aprender a tocar la guitarra|uczyć się grać na gitarze
+2|36|el inglés|angielski (język)
+2|36|el francés|francuski (język)
+2|36|el alemán|niemiecki (język)
+2|36|el chino|chiński (język)
+2|36|el ruso|rosyjski (język)
+2|36|el árabe|arabski (język)
+2|36|el italiano|włoski (język)
+2|36|el español|hiszpański (język)
+2|37|la mano|ręka
+2|37|la moto|motocykl
+2|37|la foto|zdjęcie
+2|37|el idioma|język
+2|37|el pijama|piżama
+2|37|el sofá|kanapa
+2|37|el clima|klimat
+2|37|la gente|ludzie
+2|37|el curso|kurs
+2|37|el mensaje|wiadomość
+2|37|la playa|plaża
+2|37|la serie|serial
+2|37|hablar|mówić; rozmawiać
+2|37|comprender|rozumieć
+2|37|escribir|pisać
+2|37|hacer|robić
+2|37|querer|chcieć
+2|37|¿Por qué estudias español?|Dlaczego uczysz się hiszpańskiego?
+2|37|Por mi trabajo.|Ze względu na moją pracę.
+2|37|Porque trabajo con españoles.|Bo pracuję z Hiszpanami.
+2|37|Para viajar por Latinoamérica.|Żeby podróżować po Ameryce Łacińskiej.
+2|37|Porque quiero trabajar con españoles.|Bo chcę pracować z Hiszpanami.
+2|37|viajar|podróżować
+2|37|vivir en España|mieszkać w Hiszpanii
+2|37|¿Qué queréis hacer este fin de semana?|Co chcecie robić w ten weekend?
+2|37|Yo quiero leer y pasear.|Ja chcę czytać i spacerować.
+2|37|el fin de semana|weekend
+3|50|Hace calor.|Jest gorąco.
+3|50|Hace frío.|Jest zimno.
+3|50|Hace viento.|Wieje wiatr.
+3|50|Llueve.|Pada deszcz.
+3|50|Nieva.|Pada śnieg.
+3|50|Está nublado.|Jest pochmurno.
+3|50|Hay nubes.|Są chmury.
+3|50|El clima es templado.|Klimat jest umiarkowany.
+3|50|El clima es tropical.|Klimat jest tropikalny.
+3|50|El clima es frío.|Klimat jest zimny.
+3|50|El clima es árido.|Klimat jest suchy (pustynny).
+3|50|El clima es seco.|Klimat jest suchy.
+3|50|El clima es cálido.|Klimat jest ciepły.
+3|50|El clima es húmedo.|Klimat jest wilgotny.
+3|50|la capital|stolica
+3|50|la lengua oficial|język urzędowy
+3|50|las lenguas oficiales|języki urzędowe
+3|50|la moneda|waluta
+3|50|la población|ludność
+3|50|el clima|klimat
+3|50|los productos importantes|ważne produkty
+3|50|los platos típicos|typowe potrawy
+3|50|los lugares de interés turístico|atrakcje turystyczne
+3|50|el norte|północ
+3|50|el sur|południe
+3|50|el este|wschód
+3|50|el oeste|zachód
+3|50|el noreste|północny wschód
+3|50|el noroeste|północny zachód
+3|50|el sureste|południowy wschód
+3|50|el suroeste|południowy zachód
+3|50|el invierno|zima
+3|50|la primavera|wiosna
+3|50|el verano|lato
+3|50|el otoño|jesień
+3|50|el volcán|wulkan
+3|50|la montaña|góra
+3|50|la cordillera|pasmo górskie
+3|50|el desierto|pustynia
+3|50|el río|rzeka
+3|50|el lago|jezioro
+3|50|la selva|dżungla
+3|50|el bosque|las
+3|50|la costa|wybrzeże
+3|50|la península|półwysep
+3|50|la isla|wyspa
+3|50|la catarata|wodospad
+3|50|Europa|Europa
+3|50|África|Afryka
+3|50|América|Ameryka
+3|50|Asia|Azja
+3|50|Oceanía|Oceania
+3|50|el océano Índico|Ocean Indyjski
+3|50|el océano Atlántico|Ocean Atlantycki
+3|50|el océano Pacífico|Ocean Spokojny
+3|51|Perú es muy bonito.|Peru jest bardzo piękne.
+3|51|México es un país muy turístico.|Meksyk to bardzo turystyczny kraj.
+3|51|Los peruanos son muy amables.|Peruwiańczycy są bardzo mili.
+3|51|el país|kraj
+3|51|la ciudad|miasto
+3|51|el museo más famoso|najsłynniejsze muzeum
+3|51|la ciudad más grande|największe miasto
+3|51|los ríos más largos del mundo|najdłuższe rzeki świata
+3|51|las montañas más altas del mundo|najwyższe góry świata
+3|51|hay|jest; są (istnieje)
+3|51|En Chile hay muchas montañas.|W Chile jest dużo gór.
+3|51|En esta región hay mucho café.|W tym regionie jest dużo kawy.
+3|51|En esta ciudad hay mucha contaminación.|W tym mieście jest duże zanieczyszczenie.
+3|51|En el sur de Argentina llueve mucho.|Na południu Argentyny dużo pada.
+3|51|estar|być (znajdować się)
+3|51|Tikal está en Guatemala.|Tikal leży w Gwatemali.
+3|51|¿Dónde está Panamá?|Gdzie leży Panama?
+3|51|En Centroamérica.|W Ameryce Środkowej.
+3|51|¿Cómo es el clima en Cuba?|Jaki jest klimat na Kubie?
+3|51|¿Cuántos habitantes hay en España?|Ilu mieszkańców ma Hiszpania?
+3|51|¿Cuántas lenguas oficiales hay en Perú?|Ile języków urzędowych jest w Peru?
+3|51|¿Qué es el mate?|Co to jest mate?
+3|51|Una infusión.|Napar.
+3|51|¿Cuál es la capital de Venezuela?|Jaka jest stolica Wenezueli?
+3|51|¿Qué platos típicos hay en Perú?|Jakie typowe potrawy są w Peru?
+3|51|el habitante|mieszkaniec
+3|51|el instrumento musical|instrument muzyczny
+4|64|blanco|biały
+4|64|blanca|biała
+4|64|amarillo|żółty
+4|64|amarilla|żółta
+4|64|rojo|czerwony
+4|64|roja|czerwona
+4|64|negro|czarny
+4|64|negra|czarna
+4|64|naranja|pomarańczowy
+4|64|rosa|różowy
+4|64|lila|liliowy
+4|64|verde|zielony
+4|64|azul|niebieski
+4|64|gris|szary
+4|64|marrón|brązowy
+4|64|beis|beżowy
+4|64|¿De qué color es el jersey?|Jakiego koloru jest sweter?
+4|64|Amarillo.|Żółty.
+4|64|una chaqueta roja|czerwona marynarka
+4|64|unas sandalias rojas|czerwone sandały
+4|64|un gorro rojo|czerwona czapka
+4|64|unos pantalones rojos|czerwone spodnie
+4|64|ciento uno|sto jeden
+4|64|doscientos|dwieście
+4|64|trescientos|trzysta
+4|64|cuatrocientos|czterysta
+4|64|quinientos|pięćset
+4|64|seiscientos|sześćset
+4|64|setecientos|siedemset
+4|64|ochocientos|osiemset
+4|64|novecientos|dziewięćset
+4|64|mil|tysiąc
+4|64|dos mil|dwa tysiące
+4|64|diez mil|dziesięć tysięcy
+4|64|veinte mil|dwadzieścia tysięcy
+4|64|cien mil|sto tysięcy
+4|64|un millón|milion
+4|64|dos millones|dwa miliony
+4|64|mil millones|miliard
+4|64|cien euros|sto euro
+4|64|¿Llevas dinero?|Masz przy sobie pieniądze?
+4|64|Necesito diez euros.|Potrzebuję dziesięciu euro.
+4|64|Hoy llevo un vestido rojo.|Dziś mam na sobie czerwoną sukienkę.
+4|64|Me llevo este jersey rojo.|Biorę ten czerwony sweter.
+4|64|ir de compras|iść na zakupy
+4|64|ir de viaje|jechać w podróż
+4|64|ir al gimnasio|iść na siłownię
+4|64|ir al extranjero|jechać za granicę
+4|64|ir al mercado|iść na targ
+4|64|ir a la playa|iść na plażę
+4|64|ir a la universidad|iść na uczelnię
+4|64|ir a un hotel|jechać do hotelu
+4|64|ir a un camping|jechać na kemping
+4|64|ir a una tienda|iść do sklepu
+4|64|un jersey|sweter
+4|64|un bolso|torebka
+4|64|unos vaqueros|dżinsy
+4|64|unas zapatillas deportivas|buty sportowe
+4|64|una camiseta|koszulka
+4|64|una pulsera|bransoletka
+4|64|unos pantalones|spodnie
+4|64|unos zapatos|buty
+4|64|un vestido|sukienka
+4|64|un gorro|czapka
+4|64|una bufanda|szalik
+4|64|una camisa|koszula
+4|64|una falda|spódnica
+4|64|un abrigo|płaszcz
+4|64|unas botas|kozaki; botki
+4|64|unas sandalias|sandały
+4|64|unas gafas|okulary
+4|64|una chaqueta|marynarka; kurtka
+4|64|un cinturón|pasek
+4|64|el precio|cena
+4|64|caro|drogi
+4|64|cara|droga
+4|64|barato|tani
+4|64|barata|tania
+4|64|bonito|ładny
+4|64|bonita|ładna
+4|64|feo|brzydki
+4|64|fea|brzydka
+4|64|elegante|elegancki
+4|64|informal|nieformalny; na luzie
+4|64|clásico|klasyczny
+4|64|clásica|klasyczna
+4|64|práctico|praktyczny
+4|64|práctica|praktyczna
+4|64|moderno|nowoczesny
+4|64|moderna|nowoczesna
+4|64|original|oryginalny
+4|64|de manga corta|z krótkim rękawem
+4|64|de manga larga|z długim rękawem
+4|64|de tirantes|na ramiączkach
+4|64|de rayas|w paski
+4|64|de cuadros|w kratę
+4|64|estampado|we wzory
+4|64|estampada|we wzory (rodzaj żeński)
+4|65|Estas botas, ¿cuánto cuestan?|Ile kosztują te kozaki?
+4|65|Cuarenta euros.|Czterdzieści euro.
+4|65|¡Este jersey es precioso!|Ten sweter jest śliczny!
+4|65|Pues yo prefiero este.|A ja wolę ten.
+4|65|¿Qué camiseta prefieres?|Którą koszulkę wolisz?
+4|65|Yo, la de tirantes.|Ja tę na ramiączkach.
+4|65|preferir|woleć
+4|65|tener que|musieć
+4|65|Tengo que llevar un regalo.|Muszę zanieść prezent.
+4|65|una fiesta de cumpleaños|przyjęcie urodzinowe
+4|65|¿Qué desea?|Czym mogę służyć?
+4|65|Quería unos zapatos.|Chciałbym buty.
+4|65|¿Cuánto cuesta este vestido?|Ile kosztuje ta sukienka?
+4|65|¿Cuánto cuestan estos zapatos?|Ile kosztują te buty?
+4|65|Son un poco caros, ¿no?|Są trochę drogie, prawda?
+4|65|¿Tiene algo más barato?|Ma pan coś tańszego?
+4|65|¿Cuál compro para mi hermana?|Którą kupić dla mojej siostry?
+5|78|un chico|chłopak
+5|78|una chica|dziewczyna
+5|78|un hombre|mężczyzna
+5|78|una mujer|kobieta
+5|78|una persona|osoba
+5|78|muy|bardzo
+5|78|bastante|dość
+5|78|un poco|trochę
+5|78|guapo|przystojny
+5|78|guapa|ładna
+5|78|alto|wysoki
+5|78|alta|wysoka
+5|78|bajo|niski
+5|78|baja|niska
+5|78|delgado|szczupły
+5|78|delgada|szczupła
+5|78|gordo|gruby
+5|78|gorda|gruba
+5|78|normal|przeciętny; normalny
+5|78|moreno|ciemnowłosy; śniady
+5|78|morena|ciemnowłosa; śniada
+5|78|rubio|blondyn; jasnowłosy
+5|78|rubia|blondynka; jasnowłosa
+5|78|castaño|szatyn
+5|78|castaña|szatynka
+5|78|calvo|łysy
+5|78|calva|łysa
+5|78|Es alto y rubio.|Jest wysoki i jasnowłosy.
+5|78|Tiene el pelo rubio.|Ma jasne włosy.
+5|78|Tiene el pelo castaño.|Ma kasztanowe włosy.
+5|78|Tiene el pelo negro.|Ma czarne włosy.
+5|78|Tiene el pelo gris.|Ma siwe włosy.
+5|78|Tiene el pelo blanco.|Ma białe włosy.
+5|78|Tiene el pelo corto.|Ma krótkie włosy.
+5|78|Tiene el pelo largo.|Ma długie włosy.
+5|78|Tiene el pelo liso.|Ma proste włosy.
+5|78|Tiene el pelo rizado.|Ma kręcone włosy.
+5|78|Tiene barba.|Ma brodę.
+5|78|Tiene bigote.|Ma wąsy.
+5|78|Tiene los ojos negros.|Ma czarne oczy.
+5|78|Tiene los ojos marrones.|Ma brązowe oczy.
+5|78|Tiene los ojos verdes.|Ma zielone oczy.
+5|78|Tiene los ojos azules.|Ma niebieskie oczy.
+5|78|el pelo|włosy
+5|78|la barba|broda
+5|78|el bigote|wąsy
+5|78|los ojos|oczy
+5|78|divertido|zabawny
+5|78|divertida|zabawna
+5|78|aburrido|nudny
+5|78|aburrida|nudna
+5|78|abierto|otwarty
+5|78|abierta|otwarta
+5|78|cerrado|zamknięty (w sobie)
+5|78|cerrada|zamknięta (w sobie)
+5|78|serio|poważny
+5|78|seria|poważna
+5|78|simpático|sympatyczny
+5|78|simpática|sympatyczna
+5|78|tímido|nieśmiały
+5|78|tímida|nieśmiała
+5|78|inteligente|inteligentny
+5|78|alegre|wesoły
+5|78|agradable|miły
+5|78|sociable|towarzyski
+5|78|interesante|interesujący
+5|78|¿Qué tal la nueva profesora?|Jaka jest nowa nauczycielka?
+5|78|Bien, parece bastante interesante.|Dobrze, wydaje się dość interesująca.
+5|78|los padres|rodzice
+5|78|el padre|ojciec
+5|78|la madre|matka
+5|78|los hijos|dzieci (syn i córka)
+5|78|el hijo|syn
+5|78|la hija|córka
+5|78|los abuelos|dziadkowie
+5|78|el abuelo|dziadek
+5|78|la abuela|babcia
+5|78|los hermanos|rodzeństwo
+5|78|el hermano|brat
+5|78|la hermana|siostra
+5|78|el exmarido|były mąż
+5|78|la exmujer|była żona
+5|78|el novio|chłopak; narzeczony
+5|78|la novia|dziewczyna; narzeczona
+5|78|el compañero|partner
+5|78|la compañera|partnerka
+5|78|la pareja|para; partner
+5|78|el músico|muzyk
+5|78|la música|muzyczka; muzyka
+5|78|el cantante|piosenkarz
+5|78|la cantante|piosenkarka
+5|78|el bailarín|tancerz
+5|78|la bailarina|tancerka
+5|78|el compositor|kompozytor
+5|78|la compositora|kompozytorka
+5|78|escuchar música|słuchać muzyki
+5|78|bailar|tańczyć
+5|78|ir a conciertos|chodzić na koncerty
+5|78|ir a festivales|jeździć na festiwale
+5|78|escuchar música en vivo|słuchać muzyki na żywo
+5|78|tocar un instrumento|grać na instrumencie
+5|78|ir a karaokes|chodzić na karaoke
+5|78|el pop|pop
+5|78|el rock|rock
+5|78|la salsa|salsa
+5|78|la música electrónica|muzyka elektroniczna
+5|78|la música clásica|muzyka klasyczna
+5|78|el jazz|jazz
+5|78|el flamenco|flamenco
+5|78|el grupo de música|zespół muzyczny
+5|79|¿Te gusta el jazz?|Lubisz jazz?
+5|79|Pues no, no mucho.|No nie, niezbyt.
+5|79|¿Qué música te gusta más?|Jaką muzykę lubisz najbardziej?
+5|79|¿Cuál es tu color favorito?|Jaki jest twój ulubiony kolor?
+5|79|El verde.|Zielony.
+5|79|Me encanta el golf.|Uwielbiam golfa.
+5|79|No me gusta nada el golf.|W ogóle nie lubię golfa.
+5|79|No me gusta el fútbol ni el tenis.|Nie lubię piłki nożnej ani tenisa.
+5|79|¿Quieres té o café?|Chcesz herbatę czy kawę?
+5|79|Mi padre es alto y rubio como yo.|Mój tata jest wysoki i jasnowłosy jak ja.
+5|79|¿Cómo eres?|Jaki jesteś?
+6|92|el lunes|poniedziałek
+6|92|el martes|wtorek
+6|92|el miércoles|środa
+6|92|el jueves|czwartek
+6|92|el viernes|piątek
+6|92|el sábado|sobota
+6|92|el domingo|niedziela
+6|92|el fin de semana|weekend
+6|92|enero|styczeń
+6|92|¿Cuándo llegas?|Kiedy przyjeżdżasz?
+6|92|El viernes a las siete de la tarde.|W piątek o siódmej wieczorem.
+6|92|¿Quieres ir al cine el viernes?|Chcesz iść do kina w piątek?
+6|92|Los viernes por la tarde tengo clases de canto.|W piątki po południu mam lekcje śpiewu.
+6|92|¿Vamos el domingo?|Pójdziemy w niedzielę?
+6|92|¿Qué haces los domingos?|Co robisz w niedziele?
+6|92|Normalmente me levanto tarde.|Zwykle wstaję późno.
+6|92|¿Sabes qué día es hoy?|Wiesz, jaki jest dziś dzień?
+6|92|Hoy es lunes.|Dziś jest poniedziałek.
+6|92|Mañana es martes.|Jutro jest wtorek.
+6|92|siempre|zawsze
+6|92|casi siempre|prawie zawsze
+6|92|todos los días|codziennie
+6|92|todas las semanas|co tydzień
+6|92|todos los meses|co miesiąc
+6|92|una vez a la semana|raz w tygodniu
+6|92|dos veces al mes|dwa razy w miesiącu
+6|92|normalmente|zwykle
+6|92|a menudo|często
+6|92|a veces|czasami
+6|92|casi nunca|prawie nigdy
+6|92|nunca|nigdy
+6|92|Yo voy al gimnasio tres veces a la semana.|Chodzę na siłownię trzy razy w tygodniu.
+6|92|Pues yo no voy casi nunca.|A ja prawie nigdy nie chodzę.
+6|92|por la mañana|rano
+6|92|al mediodía|w południe
+6|92|por la tarde|po południu
+6|92|por la noche|wieczorem; w nocy
+6|92|Por la mañana voy a la universidad.|Rano chodzę na uczelnię.
+6|92|Por la tarde trabajo en un bar.|Po południu pracuję w barze.
+6|92|levantarse|wstawać
+6|92|hacer la cama|ścielić łóżko
+6|92|desayunar|jeść śniadanie
+6|92|ducharse|brać prysznic
+6|92|lavarse los dientes|myć zęby
+6|92|vestirse|ubierać się
+6|92|ir al trabajo|iść do pracy
+6|92|llegar al trabajo|przychodzić do pracy
+6|92|comer|jeść obiad
+6|92|almorzar|jeść obiad (Ameryka Łacińska)
+6|92|hacer deporte|uprawiać sport
+6|92|salir del trabajo|wychodzić z pracy
+6|92|cenar|jeść kolację
+6|92|acostarse|kłaść się spać
+6|93|¿Qué hora es?|Która jest godzina?
+6|93|¿Tienes hora?|Masz zegarek? Która godzina?
+6|93|La una en punto.|Pierwsza równo.
+6|93|¿A qué hora llega el avión?|O której przylatuje samolot?
+6|93|A las seis de la mañana.|O szóstej rano.
+6|93|Las cuatro y cuarto.|Kwadrans po czwartej.
+6|93|Las seis y media.|Wpół do siódmej.
+6|93|Las diez menos cuarto.|Za kwadrans dziesiąta.
+6|93|A las seis y media de la tarde.|O wpół do siódmej wieczorem.
+6|93|volver|wracać
+6|93|empezar|zaczynać
+6|93|Se levanta a las ocho y media.|Wstaje o wpół do dziewiątej.
+6|93|me acuesto|kładę się spać
+7|106|el agua|woda
+7|106|el café|kawa
+7|106|el té|herbata
+7|106|el vino blanco|białe wino
+7|106|el vino rosado|wino różowe
+7|106|el vino tinto|czerwone wino
+7|106|la cerveza|piwo
+7|106|el refresco|napój gazowany
+7|106|la cebolla|cebula
+7|106|el tomate|pomidor
+7|106|las patatas|ziemniaki
+7|106|la calabaza|dynia
+7|106|el pepino|ogórek
+7|106|el calabacín|cukinia
+7|106|la remolacha|burak
+7|106|la lechuga|sałata
+7|106|el pollo|kurczak
+7|106|la ternera|cielęcina; wołowina
+7|106|la res|wołowina (Ameryka Łacińska)
+7|106|el cerdo|wieprzowina
+7|106|el jamón serrano|szynka serrano
+7|106|el jamón de york|szynka gotowana
+7|106|las salchichas|parówki; kiełbaski
+7|106|el chorizo|chorizo
+7|106|el trigo|pszenica
+7|106|el maíz|kukurydza
+7|106|el arroz|ryż
+7|106|la harina|mąka
+7|106|los garbanzos|ciecierzyca
+7|106|las lentejas|soczewica
+7|106|las judías|fasola
+7|106|los frijoles|fasola (Ameryka Łacińska)
+7|106|el pan blanco|biały chleb
+7|106|el pan integral|chleb pełnoziarnisty
+7|106|la leche|mleko
+7|106|el yogur|jogurt
+7|106|el helado|lody
+7|106|el queso|ser
+7|106|la manzana|jabłko
+7|106|el plátano|banan
+7|106|el limón|cytryna
+7|106|la naranja|pomarańcza
+7|106|el salmón|łosoś
+7|106|el atún|tuńczyk
+7|106|los calamares|kalmary
+7|106|las gambas|krewetki
+7|106|el aceite de oliva|oliwa z oliwek
+7|106|el aceite de girasol|olej słonecznikowy
+7|106|la sal|sól
+7|106|los huevos|jajka
+7|106|las salsas|sosy
+7|106|los frutos secos|orzechy; bakalie
+7|106|crudo|surowy
+7|106|cocido|gotowany
+7|106|guisado|duszony
+7|106|a la plancha|z grilla (z płyty)
+7|106|a la parrilla|z rusztu
+7|106|frito|smażony
+7|106|salteado|podsmażany
+7|106|al vapor|na parze
+7|106|asado al horno|pieczony w piekarniku
+7|106|la taza|filiżanka; kubek
+7|106|la cucharilla de café|łyżeczka do kawy
+7|106|el vaso|szklanka
+7|106|la copa|kieliszek
+7|106|la servilleta|serwetka
+7|106|el tenedor|widelec
+7|106|el plato|talerz
+7|106|el cuchillo|nóż
+7|106|la cuchara|łyżka
+7|107|¿Qué es la merluza?|Co to jest morszczuk?
+7|107|Un pescado.|Ryba.
+7|107|¿La merluza es carne o pescado?|Morszczuk to mięso czy ryba?
+7|107|¿La sopa de qué es?|Z czego jest zupa?
+7|107|Es de verduras.|Jest jarzynowa.
+7|107|El guacamole, ¿qué lleva?|Co jest w guacamole?
+7|107|Lleva aguacate, tomate y cebolla.|Jest w nim awokado, pomidor i cebula.
+7|107|¿El pollo viene con acompañamiento?|Czy kurczak jest z dodatkami?
+7|107|Sí, viene con ensalada o con patatas.|Tak, z sałatką albo z ziemniakami.
+7|107|¿Qué desean?|Co podać?
+7|107|¿Qué le pongo?|Co podać?
+7|107|¿Para beber?|Coś do picia?
+7|107|¿Alguna cosa de postre?|Coś na deser?
+7|107|De primero quiero ensalada.|Na pierwsze danie poproszę sałatkę.
+7|107|Y de segundo, ¿qué desea?|A na drugie danie co pan sobie życzy?
+7|107|el entrante|przystawka
+7|107|la ensalada mixta|sałatka mieszana
+7|107|el postre|deser
+7|107|¿Me trae la carta, por favor?|Poproszę kartę dań.
+7|107|Perdone, ¿me pone otra agua?|Przepraszam, poproszę jeszcze jedną wodę.
+7|107|Perdone, ¿me trae un poco más de pan?|Przepraszam, poproszę jeszcze trochę chleba.
+7|107|¿Cuánto es?|Ile płacę?
+7|107|¿Cómo tomas el café?|Jaką kawę pijesz?
+7|107|Normalmente lo tomo solo.|Zwykle piję czarną.
+7|107|¿Dónde compras la fruta?|Gdzie kupujesz owoce?
+7|107|Siempre la compro en el mercado.|Zawsze kupuję je na targu.
+7|107|¿Te gustan los cereales?|Lubisz płatki śniadaniowe?
+7|107|¿Esta sopa lleva cebolla?|Czy ta zupa ma cebulę?
+7|107|poner|kłaść; podawać
+7|107|traer|przynosić
+8|120|ruidoso|hałaśliwy
+8|120|ruidosa|hałaśliwa
+8|120|tranquilo|spokojny
+8|120|tranquila|spokojna
+8|120|moderno|nowoczesny
+8|120|moderna|nowoczesna
+8|120|histórico|historyczny
+8|120|histórica|historyczna
+8|120|antiguo|stary; zabytkowy
+8|120|antigua|stara; zabytkowa
+8|120|bonito|ładny
+8|120|bonita|ładna
+8|120|feo|brzydki
+8|120|fea|brzydka
+8|120|sucio|brudny
+8|120|sucia|brudna
+8|120|limpio|czysty
+8|120|limpia|czysta
+8|120|caro|drogi
+8|120|cara|droga
+8|120|barato|tani
+8|120|barata|tania
+8|120|elegante|elegancki
+8|120|Es un barrio tranquilo.|To spokojna dzielnica.
+8|120|Es una ciudad con mucho encanto.|To miasto z dużym urokiem.
+8|120|Hay zonas verdes.|Są tereny zielone.
+8|120|Tiene cines.|Ma kina.
+8|120|Tiene escuelas.|Ma szkoły.
+8|120|Tiene hospitales.|Ma szpitale.
+8|120|Hay calles peatonales.|Są ulice dla pieszych.
+8|120|Tiene servicios.|Ma dobrą infrastrukturę usługową.
+8|120|Tiene oferta cultural.|Ma ofertę kulturalną.
+8|120|Tiene mucho encanto.|Ma dużo uroku.
+8|120|Tiene mucha vida nocturna.|Ma bogate życie nocne.
+8|120|Tiene poca vida.|Mało się tam dzieje.
+8|120|Está bien comunicado.|Ma dobre połączenia komunikacyjne.
+8|120|Está mal comunicado.|Ma słabe połączenia komunikacyjne.
+8|120|el barrio|dzielnica
+8|120|un estadio|stadion
+8|120|una escuela|szkoła
+8|120|un museo|muzeum
+8|120|un contenedor de basura|kontener na śmieci
+8|120|un cine|kino
+8|120|un polideportivo|hala sportowa
+8|120|un cajero automático|bankomat
+8|120|un hotel|hotel
+8|120|un parque|park
+8|120|una estación de taxis|postój taksówek
+8|120|una oficina de correos|poczta
+8|120|una gasolinera|stacja benzynowa
+8|120|un supermercado|supermarket
+8|120|una farola|latarnia uliczna
+8|120|una estación de metro|stacja metra
+8|120|una parada de autobús|przystanek autobusowy
+8|120|un parking|parking
+8|120|una papelera|kosz na śmieci
+8|120|una farmacia|apteka
+8|120|un banco|bank
+8|120|una estación de tren|dworzec kolejowy
+8|120|un restaurante|restauracja
+8|120|un semáforo|sygnalizacja świetlna
+8|120|un aeropuerto|lotnisko
+8|120|una tienda|sklep
+8|120|un monumento histórico|zabytek
+8|120|una biblioteca|biblioteka
+8|120|un hospital|szpital
+8|120|un taller|warsztat
+8|121|¿Hay alguna farmacia por aquí cerca?|Czy jest tu w pobliżu jakaś apteka?
+8|121|¿El hospital está por aquí cerca?|Czy szpital jest gdzieś w pobliżu?
+8|121|¿Está muy lejos de aquí el estadio de fútbol?|Czy stadion piłkarski jest stąd daleko?
+8|121|¿Dónde está la parada de metro?|Gdzie jest stacja metra?
+8|121|¿La biblioteca está en esta calle?|Czy biblioteka jest na tej ulicy?
+8|121|¡Qué va! No está lejos.|Skąd! Nie jest daleko.
+8|121|Está aquí al lado.|Jest tuż obok.
+8|121|A cinco minutos.|Pięć minut stąd.
+8|121|a la izquierda|po lewej
+8|121|a la derecha|po prawej
+8|121|al final de la calle|na końcu ulicy
+8|121|al lado de|obok
+8|121|cerca|blisko
+8|121|lejos|daleko
+8|121|Perdona, ¿hay algún gimnasio por aquí?|Przepraszam, czy jest tu jakaś siłownia?
+8|121|En mi barrio no hay ningún gimnasio.|W mojej dzielnicy nie ma żadnej siłowni.
+8|121|¿Qué es lo que más te gusta de tu barrio?|Co najbardziej lubisz w swojej dzielnicy?
+8|121|Lo que más me gusta es la gente.|Najbardziej lubię ludzi.
+8|121|la calle|ulica
+8|121|la plaza|plac
+8|121|el tráfico|ruch uliczny
+9|134|puntual|punktualny
+9|134|impuntual|niepunktualny
+9|134|organizado|zorganizowany
+9|134|organizada|zorganizowana
+9|134|desorganizado|niezorganizowany
+9|134|desorganizada|niezorganizowana
+9|134|divertido|zabawny
+9|134|divertida|zabawna
+9|134|aburrido|nudny
+9|134|aburrida|nudna
+9|134|tranquilo|spokojny
+9|134|tranquila|spokojna
+9|134|nervioso|nerwowy
+9|134|nerviosa|nerwowa
+9|134|responsable|odpowiedzialny
+9|134|irresponsable|nieodpowiedzialny
+9|134|sociable|towarzyski
+9|134|insociable|nietowarzyski
+9|134|simpático|sympatyczny
+9|134|simpática|sympatyczna
+9|134|antipático|niesympatyczny
+9|134|antipática|niesympatyczna
+9|134|generoso|hojny
+9|134|generosa|hojna
+9|134|egoísta|samolubny; egoista
+9|134|paciente|cierpliwy
+9|134|impaciente|niecierpliwy
+9|134|abierto|otwarty
+9|134|abierta|otwarta
+9|134|cerrado|zamknięty (w sobie)
+9|134|cerrada|zamknięta (w sobie)
+9|134|limpio|czysty; schludny
+9|134|limpia|czysta; schludna
+9|134|sucio|brudny
+9|134|sucia|brudna
+9|134|raro|dziwny
+9|134|rara|dziwna
+9|134|inteligente|inteligentny
+9|134|creativo|kreatywny
+9|134|creativa|kreatywna
+9|134|tímido|nieśmiały
+9|134|tímida|nieśmiała
+9|134|ambicioso|ambitny
+9|134|ambiciosa|ambitna
+9|134|emprendedor|przedsiębiorczy
+9|134|emprendedora|przedsiębiorcza
+9|134|amable|uprzejmy
+9|134|despistado|roztargniony
+9|134|despistada|roztargniona
+9|134|aventurero|żądny przygód
+9|134|aventurera|żądna przygód
+9|134|Es un encanto.|Jest uroczy.
+9|134|dejar la ciudad|wyjechać z miasta
+9|134|dejar el trabajo|rzucić pracę
+9|134|echar de menos la ciudad|tęsknić za miastem
+9|134|echar de menos el campo|tęsknić za wsią
+9|134|echar de menos el trabajo|tęsknić za pracą
+9|134|cambiar de vida|zmienić życie
+9|134|cambiar de casa|przeprowadzić się
+9|134|cambiar de ciudad|zmienić miasto
+9|134|trabajar de fotógrafo|pracować jako fotograf
+9|134|trabajar de camarero|pracować jako kelner
+9|134|irse a vivir a la ciudad|przeprowadzić się do miasta
+9|134|irse a vivir al campo|przeprowadzić się na wieś
+9|134|irse a vivir a otro país|przeprowadzić się do innego kraju
+9|134|el policía|policjant
+9|134|la policía|policjantka
+9|134|el músico|muzyk
+9|134|el camarero|kelner
+9|134|la camarera|kelnerka
+9|134|el agricultor|rolnik
+9|134|la agricultora|rolniczka
+9|134|el maestro|nauczyciel (w szkole podstawowej)
+9|134|la maestra|nauczycielka (w szkole podstawowej)
+9|134|el vendedor|sprzedawca
+9|134|la vendedora|sprzedawczyni
+9|134|el médico|lekarz
+9|134|la médica|lekarka
+9|134|el recepcionista|recepcjonista
+9|134|la recepcionista|recepcjonistka
+9|134|el taxista|taksówkarz
+9|134|la taxista|taksówkarka
+9|134|saber|umieć; wiedzieć
+9|134|poder|móc
+9|134|Sé nadar.|Umiem pływać.
+9|134|Sé tocar la guitarra.|Umiem grać na gitarze.
+9|134|Sé conducir.|Umiem prowadzić samochód.
+9|134|¿Sabes conducir?|Umiesz prowadzić samochód?
+9|134|Sí, pero ahora no puedo porque no tengo aquí las gafas.|Tak, ale teraz nie mogę, bo nie mam tu okularów.
+9|134|Puedo hablar ahora, tengo tiempo.|Mogę teraz rozmawiać, mam czas.
+9|134|Conduce muy bien.|Prowadzi bardzo dobrze.
+9|134|Conduce bastante bien.|Prowadzi całkiem dobrze.
+9|134|Conduce bastante mal.|Prowadzi dość źle.
+9|134|Conduce muy mal.|Prowadzi bardzo źle.
+9|134|Conduce fatal.|Prowadzi fatalnie.
+9|134|¿Conduce bien tu padre?|Czy twój tata dobrze prowadzi?
+9|134|No, conduce fatal.|Nie, prowadzi fatalnie.
+9|135|He viajado por todo el mundo.|Podróżowałem po całym świecie.
+9|135|¡Qué suerte!|Ale masz szczęście!
+9|135|¿Has estado alguna vez en América Latina?|Byłeś kiedyś w Ameryce Łacińskiej?
+9|135|No, no he estado nunca en América Latina.|Nie, nigdy nie byłem w Ameryce Łacińskiej.
+9|135|alguna vez|kiedyś (kiedykolwiek)

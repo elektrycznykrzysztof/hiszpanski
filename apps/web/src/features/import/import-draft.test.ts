@@ -4,7 +4,7 @@ import { pairsToSave, toDraft, unresolvedErrors } from './import-draft'
 
 const preview: ImportPreview = {
   counts: { valid: 1, invalid: 1, duplicate: 1 },
-  audio: { willSynthesize: false, missingRecordings: 0, uniqueTexts: 1 },
+  audio: { uniqueTexts: 1, readyRecordings: 0 },
   lines: [
     { lineNumber: 1, raw: 'Hola - Cześć', spanish: 'Hola', polish: 'Cześć', status: 'valid', reason: null, duplicateOf: null, linkedLessons: [] },
     { lineNumber: 2, raw: 'zle', spanish: '', polish: '', status: 'error', reason: 'x', duplicateOf: null, linkedLessons: [] },

@@ -536,3 +536,49 @@ input[readonly] {
     font-size: 2rem;
   }
 }
+
+/* Course overview */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.course-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.course-table th,
+.course-table td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--border, #d8dde3);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.course-table th[scope='row'],
+.course-table thead th:first-child {
+  text-align: left;
+  white-space: normal;
+  min-width: 9rem;
+}
+
+.course-table thead th {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  vertical-align: bottom;
+}
+
+.course-table tfoot th,
+.course-table tfoot td {
+  font-weight: 700;
+}
+
+.generate-audio {
+  margin: 0.5rem 0;
+}
+
+.generate-audio ul {
+  margin: 0.25rem 0 0.5rem 1.2rem;
+}

@@ -2,9 +2,8 @@ import { IMPORT_LIMITS, type ImportCommitResult, type ImportLineError, type Impo
 import type { Clock } from '../../platform/clock'
 import { inTransaction, type Db, type Tx } from '../../platform/db'
 import { HttpError } from '../../platform/http-errors'
-import { enqueueRecordings } from '../audio/audio-jobs'
-import type { AudioService } from '../audio/audio-service'
-import { cleanText, normalizeForKey, pairKey } from './text-normalize'
+import { linkReadyRecordings } from '../audio/audio-repository'
+import { cleanText, normalizeForKey, normalizeSpeech, pairKey } from './text-normalize'
 import { validatePair } from './txt-parser'
 
 interface CleanPair {
@@ -15,7 +14,6 @@ interface CleanPair {
 
 export interface CommitDeps {
   db: Db
-  audio: AudioService
   clock: Clock
 }
 
@@ -54,6 +52,7 @@ async function upsertEntries(tx: Tx, pairs: CleanPair[]): Promise<Map<string, nu
       polish: p.polish,
       spanishKey: normalizeForKey(p.spanish),
       polishKey: normalizeForKey(p.polish),
+      speechText: normalizeSpeech(p.spanish),
     })),
     skipDuplicates: true,
   })
@@ -74,7 +73,7 @@ async function linkEntries(tx: Tx, lessonId: number, entryIds: number[]): Promis
   return fresh
 }
 
-async function ensureCards(tx: Tx, entryIds: number[]): Promise<void> {
+export async function ensureCards(tx: Tx, entryIds: number[]): Promise<void> {
   await tx.card.createMany({
     data: entryIds.flatMap((entryId) => [
       { entryId, direction: 'ES_PL' as const },
@@ -95,7 +94,7 @@ async function countSharedEntries(tx: Tx, lessonId: number, entryIds: number[]):
   return shared.length
 }
 
-/** Appends pairs to a lesson in one transaction; identical pairs are linked, never duplicated. */
+/** Appends pairs to a lesson in one transaction; identical pairs are linked, never duplicated. Never synthesizes. */
 export async function commitImport(deps: CommitDeps, lessonId: number, input: ImportPairInput[]): Promise<ImportCommitResult> {
   const pairs = uniquePairs(validateSubmittedPairs(input))
   const result = await inTransaction(deps.db, async (tx) => {
@@ -104,16 +103,13 @@ export async function commitImport(deps: CommitDeps, lessonId: number, input: Im
     const entryIds = pairs.map((p) => ids.get(pairKey(p.spanish, p.polish))).filter((id): id is number => id !== undefined)
     const fresh = await linkEntries(tx, lessonId, entryIds)
     await ensureCards(tx, fresh)
-    const queued = deps.audio.synthesisEnabled
-      ? await enqueueRecordings(tx, deps.audio.plan(pairs.map((p) => p.spanish)), deps.clock.now())
-      : 0
+    // Reuses recordings that already exist for the same Spanish text; never calls Azure.
+    await linkReadyRecordings(tx)
     return {
       added: fresh.length,
       skippedDuplicates: input.length - fresh.length,
       linkedFromOtherLessons: await countSharedEntries(tx, lessonId, fresh),
-      audioJobsQueued: queued,
     }
   })
-  if (result.audioJobsQueued > 0) deps.audio.wakeWorker()
   return result
 }

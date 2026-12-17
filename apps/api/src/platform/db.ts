@@ -9,6 +9,6 @@ export function createDb(databaseUrl: string): Db {
 }
 
 /** Transactions used by use cases that must not interleave (session grading, imports). */
-export function inTransaction<T>(db: Db, work: (tx: Tx) => Promise<T>): Promise<T> {
-  return db.$transaction(work, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 20_000 })
+export function inTransaction<T>(db: Db, work: (tx: Tx) => Promise<T>, timeoutMs = 20_000): Promise<T> {
+  return db.$transaction(work, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: timeoutMs, maxWait: 10_000 })
 }

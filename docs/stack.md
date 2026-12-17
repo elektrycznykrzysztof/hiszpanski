@@ -64,5 +64,7 @@ See [`.env.example`](../.env.example). API-only variables not used by Compose de
 | `TTS_CONCURRENCY` | `2` | parallel synthesis requests |
 | `TTS_TIMEOUT_MS` | `15000` | per-request timeout |
 | `TTS_MAX_ATTEMPTS` | `5` | attempts before a job is marked failed |
+| `TTS_RATE` | `1.0` | prosody rate of recordings (one per text) |
+| `TTS_LEGACY_AUDIO_PATH` | `/data/audio` | read-only folder with MP3 files of version 1, imported on start |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | unset | enable Web Push |
 | `AUTH_USERNAME` / `AUTH_PASSWORD` | unset | enable HTTP Basic auth for everything except `/api/health` |

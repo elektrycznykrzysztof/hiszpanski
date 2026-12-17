@@ -12,7 +12,9 @@
     "test:integration": "bun test --timeout 30000 test/integration",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
-    "prisma:dev": "prisma migrate dev"
+    "prisma:dev": "prisma migrate dev",
+    "course:import": "bun scripts/import-course.ts",
+    "audio:report": "bun scripts/audio-report.ts"
   },
   "dependencies": {
     "@hiszpanski/shared": "workspace:*",

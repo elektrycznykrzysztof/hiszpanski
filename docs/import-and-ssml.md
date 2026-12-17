@@ -44,8 +44,9 @@ collapsing (case and accents are significant). Then:
 
 1. Lesson page → „Importuj TXT” → choose the file.
 2. Preview (`POST /api/lessons/:n/import/preview`, read-only): two columns, counts of valid,
-   invalid and duplicate lines, error line number + content + reason, and the number of
-   missing recordings when Azure synthesis is enabled (with the cost notice).
+   invalid and duplicate lines, error line number + content + reason, and how many new
+   texts already have a recording. Importing never sends anything to Azure; recordings are
+   generated only for course lessons (see [audio.md](audio.md)).
 3. Fix erroneous lines in place or tick „Pomiń ten wiersz”. Saving is disabled until every
    error is fixed or explicitly skipped. „Anuluj” changes nothing.
 4. „Zatwierdź import” (`POST /api/lessons/:n/import`) — the server validates every pair

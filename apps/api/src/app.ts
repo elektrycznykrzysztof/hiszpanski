@@ -1,6 +1,7 @@
 import { Elysia } from 'elysia'
 import type { AppContext } from './app-context'
 import { audioRoutes } from './modules/audio/audio-routes'
+import { courseRoutes } from './modules/course/course-routes'
 import { healthRoutes } from './modules/health/health-routes'
 import { importRoutes } from './modules/import/import-routes'
 import { lessonRoutes } from './modules/lessons/lesson-routes'
@@ -19,6 +20,7 @@ function api(ctx: AppContext) {
     .use(importRoutes(ctx))
     .use(ssmlRoutes(ctx))
     .use(audioRoutes(ctx))
+    .use(courseRoutes(ctx))
     .use(sessionRoutes(ctx))
     .use(reminderRoutes(ctx))
 }

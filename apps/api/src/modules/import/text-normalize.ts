@@ -11,3 +11,11 @@ export function cleanText(text: string): string {
 export function pairKey(spanish: string, polish: string): string {
   return JSON.stringify([normalizeForKey(spanish), normalizeForKey(polish)])
 }
+
+/**
+ * Speech text as stored and as part of the recording key: NFC, trimmed, inner whitespace
+ * collapsed. Letters, accents and punctuation are kept, so "¿Qué?" and "Qué" are different recordings.
+ */
+export function normalizeSpeech(text: string): string {
+  return normalizeForKey(text)
+}

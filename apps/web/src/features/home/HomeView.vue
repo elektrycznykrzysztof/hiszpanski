@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DashboardStats, LessonSummary } from '@hiszpanski/shared'
 import { onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { api } from '../../api/endpoints'
 import ErrorMessage from '../../components/ErrorMessage.vue'
 import DashboardPanel from './DashboardPanel.vue'
@@ -27,6 +28,11 @@ onMounted(load)
   <h1 class="visually-hidden">Panel nauki</h1>
   <ErrorMessage :message="error" retry-label="Odśwież" @retry="load" />
   <DashboardPanel v-if="stats" :stats="stats" />
+  <section class="card course-link">
+    <h2>Aula Internacional Plus 1</h2>
+    <p class="hint">Słownictwo z rozdziałów 0–9 jako gotowe lekcje oraz nagrania wymowy.</p>
+    <RouterLink to="/course" class="btn btn-secondary">Otwórz kurs</RouterLink>
+  </section>
   <LessonCreateForm @created="load" />
   <LessonList :lessons="lessons" />
 </template>

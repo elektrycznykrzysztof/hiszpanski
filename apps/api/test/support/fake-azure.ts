@@ -14,7 +14,7 @@ export interface FakeAzureCall {
   body: string
 }
 
-export type FakeReply = () => Response
+export type FakeReply = (init: RequestInit) => Response | Promise<Response>
 
 export class FakeAzure {
   readonly calls: FakeAzureCall[] = []
@@ -29,7 +29,19 @@ export class FakeAzure {
     const headers = Object.fromEntries(new Headers(init.headers).entries())
     this.calls.push({ url, headers, body: String(init.body) })
     const reply = this.replies.shift()
-    if (reply) return reply()
+    if (reply) return reply(init)
     return new Response(fakeMp3(this.calls.length), { status: 200, headers: { 'Content-Type': 'audio/mpeg' } })
   }
 }
+
+/** Reply that never answers: the client's timeout aborts it (outcome unknown to the app). */
+export const hangUntilAborted: FakeReply = (init) =>
+  new Promise((_resolve, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('timeout', 'TimeoutError'))))
+
+/** Reply whose connection is refused before anything was sent. */
+export const connectionRefused: FakeReply = () => {
+  throw Object.assign(new Error('Unable to connect'), { code: 'ConnectionRefused' })
+}
+
+export const mp3Reply = (seed = 7): FakeReply => () =>
+  new Response(fakeMp3(seed), { status: 200, headers: { 'Content-Type': 'audio/mpeg' } })

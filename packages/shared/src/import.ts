@@ -20,11 +20,11 @@ export interface ImportCounts {
   duplicate: number
 }
 
+/** Importing never sends anything to Azure; this only reports recordings that can be reused. */
 export interface ImportAudioEstimate {
-  /** True when committing the import will send Spanish texts to Azure. */
-  willSynthesize: boolean
-  missingRecordings: number
   uniqueTexts: number
+  /** New Spanish texts that already have a recording (shared with other lessons). */
+  readyRecordings: number
 }
 
 export interface ImportPreview {
@@ -47,7 +47,6 @@ export interface ImportCommitResult {
   added: number
   skippedDuplicates: number
   linkedFromOtherLessons: number
-  audioJobsQueued: number
 }
 
 export interface ImportLineError {

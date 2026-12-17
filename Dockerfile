@@ -34,7 +34,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \
     WEB_DIST_PATH=/app/apps/web/dist \
-    TTS_STORAGE_PATH=/data/audio
+    TTS_LEGACY_AUDIO_PATH=/data/audio
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=prod-deps /app/apps/api/node_modules ./apps/api/node_modules
 COPY package.json bun.lock tsconfig.base.json ./
@@ -45,12 +45,12 @@ COPY apps/api/src apps/api/src
 COPY --from=build /app/apps/api/src/generated apps/api/src/generated
 COPY --from=build /app/apps/web/dist apps/web/dist
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+# /data/audio is only a mount point for MP3 files of the previous version (read-only).
+# All recordings live in PostgreSQL, so the image declares no volume of its own.
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && mkdir -p /data/audio \
-    && chown -R bun:bun /data/audio
+    && mkdir -p /data/audio
 USER bun
 EXPOSE 3000
-VOLUME ["/data/audio"]
 HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=5 \
   CMD bun -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

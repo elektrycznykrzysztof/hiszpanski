@@ -1,7 +1,7 @@
-import type { AudioConfig } from '@hiszpanski/shared'
+import { SLOW_PLAYBACK_RATE, type AudioConfig } from '@hiszpanski/shared'
 import { onBeforeUnmount, ref } from 'vue'
 import { api, audioUrl } from '../../api/endpoints'
-import { PronunciationPlayer, type PlaybackStatus, type PlayerDeps, type SpeechLike, type UtteranceLike } from './pronunciation-player'
+import { PronunciationPlayer, type PlaybackSpeed, type PlaybackStatus, type PlayerDeps, type SpeechLike, type UtteranceLike } from './pronunciation-player'
 
 let configPromise: Promise<AudioConfig> | null = null
 
@@ -10,8 +10,7 @@ function loadConfig(): Promise<AudioConfig> {
     mode: 'browser' as const,
     synthesisAvailable: false,
     browserFallback: true,
-    normalRate: 1,
-    slowRate: 0.85,
+    slowPlaybackRate: SLOW_PLAYBACK_RATE,
   }))
   return configPromise
 }
@@ -38,7 +37,8 @@ export function usePronunciation() {
     const config = await loadConfig()
     player = new PronunciationPlayer(
       browserDeps(),
-      { recordingsEnabled: config.mode === 'azure', browserFallback: config.browserFallback, slowRate: config.slowRate },
+      // Stored recordings play in every mode; they never need Azure.
+      { recordingsEnabled: true, browserFallback: config.browserFallback, slowRate: config.slowPlaybackRate },
       (next) => (status.value = next),
     )
     return player
@@ -48,7 +48,7 @@ export function usePronunciation() {
 
   return {
     status,
-    play: async (entryId: number, text: string, variant: 'normal' | 'slow') =>
+    play: async (entryId: number, text: string, variant: PlaybackSpeed) =>
       (await ensurePlayer()).play({ entryId, text }, variant),
     repeat: async (entryId: number, text: string) => (await ensurePlayer()).repeat({ entryId, text }),
     stop: () => {

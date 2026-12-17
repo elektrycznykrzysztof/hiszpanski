@@ -1,7 +1,9 @@
-import type { AudioVariant } from '@hiszpanski/shared'
+import { REPEAT_PAUSE_MS } from '@hiszpanski/shared'
 import { pickSpanishVoice, type VoiceLike } from './voice-selection'
 
 export interface AudioElementLike {
+  playbackRate: number
+  preservesPitch: boolean
   play(): Promise<void>
   pause(): void
   addEventListener(type: 'ended' | 'error', listener: () => void): void
@@ -29,15 +31,16 @@ export interface PlayerDeps {
   createAudio(url: string): AudioElementLike
   createUtterance(text: string): UtteranceLike
   speech: SpeechLike | null
-  audioUrl(entryId: number, variant: AudioVariant): string
+  audioUrl(entryId: number): string
   setTimer(callback: () => void, ms: number): unknown
   clearTimer(handle: unknown): void
 }
 
 export interface PlayerOptions {
-  /** False when the server has no recordings to offer (browser mode or caching disabled). */
+  /** Stored MP3s are tried first; false only in tests or when the API is unreachable. */
   recordingsEnabled: boolean
   browserFallback: boolean
+  /** "Wolniej" plays the same MP3 at this rate with pitch preserved (no second recording). */
   slowRate: number
 }
 
@@ -53,7 +56,10 @@ export interface Phrase {
   text: string
 }
 
-export const REPEAT_PAUSE_MS = 1500
+/** "Odtwórz" = normal, "Wolniej" = slow. Both use the same recording. */
+export type PlaybackSpeed = 'normal' | 'slow'
+
+export { REPEAT_PAUSE_MS }
 const VOICES_WAIT_MS = 1000
 
 type Outcome = 'ended' | 'failed' | 'cancelled'
@@ -67,7 +73,7 @@ export class PronunciationPlayer {
   private audio: AudioElementLike | null = null
   private timer: unknown = null
   private pendingResolve: (() => void) | null = null
-  private lastVariant: AudioVariant = 'normal'
+  private lastVariant: PlaybackSpeed = 'normal'
 
   constructor(
     private readonly deps: PlayerDeps,
@@ -75,17 +81,17 @@ export class PronunciationPlayer {
     private readonly onStatus: (status: PlaybackStatus) => void = () => {},
   ) {}
 
-  get variant(): AudioVariant {
+  get variant(): PlaybackSpeed {
     return this.lastVariant
   }
 
-  async play(phrase: Phrase, variant: AudioVariant): Promise<void> {
+  async play(phrase: Phrase, variant: PlaybackSpeed): Promise<void> {
     const generation = this.restart()
     this.lastVariant = variant
     await this.playOnce(phrase, variant, generation)
   }
 
-  /** Plays the last chosen variant twice with a 1.5 s pause, reusing the same file. */
+  /** Plays the last chosen speed twice with a 1.5 s pause, reusing the same recording. */
   async repeat(phrase: Phrase): Promise<void> {
     const generation = this.restart()
     const variant = this.lastVariant
@@ -121,7 +127,7 @@ export class PronunciationPlayer {
     return generation === this.generation
   }
 
-  private async playOnce(phrase: Phrase, variant: AudioVariant, generation: number): Promise<Outcome> {
+  private async playOnce(phrase: Phrase, variant: PlaybackSpeed, generation: number): Promise<Outcome> {
     if (this.options.recordingsEnabled) {
       const outcome = await this.playRecording(phrase, variant, generation)
       if (outcome !== 'failed') return outcome
@@ -130,9 +136,11 @@ export class PronunciationPlayer {
     return this.speak(phrase.text, variant, generation)
   }
 
-  private playRecording(phrase: Phrase, variant: AudioVariant, generation: number): Promise<Outcome> {
+  private playRecording(phrase: Phrase, variant: PlaybackSpeed, generation: number): Promise<Outcome> {
     return new Promise((resolve) => {
-      const audio = this.deps.createAudio(this.deps.audioUrl(phrase.entryId, variant))
+      const audio = this.deps.createAudio(this.deps.audioUrl(phrase.entryId))
+      audio.preservesPitch = true
+      audio.playbackRate = variant === 'slow' ? this.options.slowRate : 1
       this.audio = audio
       let settled = false
       const finish = (outcome: Outcome) => {
@@ -150,7 +158,7 @@ export class PronunciationPlayer {
     })
   }
 
-  private async speak(text: string, variant: AudioVariant, generation: number): Promise<Outcome> {
+  private async speak(text: string, variant: PlaybackSpeed, generation: number): Promise<Outcome> {
     const speech = this.options.browserFallback ? this.deps.speech : null
     const voice = speech ? await this.findVoice(speech) : null
     if (!this.isCurrent(generation)) return 'cancelled'
@@ -158,7 +166,8 @@ export class PronunciationPlayer {
       this.onStatus({ source: 'none', message: 'Brak dostępnej wymowy' })
       return 'failed'
     }
-    this.onStatus({ source: 'browser', message: `Głos zastępczy przeglądarki (${voice.name})` })
+    const reason = this.options.recordingsEnabled ? 'Brak nagrania — ' : ''
+    this.onStatus({ source: 'browser', message: `${reason}głos zastępczy przeglądarki (${voice.name})` })
     return new Promise((resolve) => {
       const utterance = this.deps.createUtterance(text)
       utterance.lang = voice.lang

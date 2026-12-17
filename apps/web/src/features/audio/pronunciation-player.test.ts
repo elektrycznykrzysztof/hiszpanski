@@ -5,6 +5,8 @@ import type { VoiceLike } from './voice-selection'
 class FakeAudio implements AudioElementLike {
   listeners: Record<string, (() => void)[]> = {}
   paused = false
+  playbackRate = 1
+  preservesPitch = false
   constructor(
     readonly url: string,
     private readonly available: boolean,
@@ -59,7 +61,7 @@ function setup(options: { recordings?: boolean; available?: boolean; voices?: Vo
     },
     createUtterance: (text) => ({ text, lang: '', rate: 1, voice: null, onend: null, onerror: null }) as UtteranceLike,
     speech,
-    audioUrl: (id, variant) => `/api/audio/entries/${id}/${variant}`,
+    audioUrl: (id) => `/api/audio/entries/${id}`,
     setTimer: (callback, ms) => {
       const timer = { callback, ms, cleared: false }
       timers.push(timer)
@@ -81,11 +83,13 @@ const tick = () => new Promise((r) => setTimeout(r, 0))
 const phrase = { entryId: 7, text: '¿Cómo te llamas?' }
 
 describe('pronunciation player', () => {
-  test('"Normalnie" and "Wolniej" fetch the normal and slow MP3 from the API', async () => {
+  test('"Odtwórz" and "Wolniej" play the same stored MP3; slow is 0.85 with pitch preserved', async () => {
     const { player, audios } = setup()
     void player.play(phrase, 'normal')
     void player.play(phrase, 'slow')
-    expect(audios.map((a) => a.url)).toEqual(['/api/audio/entries/7/normal', '/api/audio/entries/7/slow'])
+    expect(audios.map((a) => a.url)).toEqual(['/api/audio/entries/7', '/api/audio/entries/7'])
+    expect(audios.map((a) => a.playbackRate)).toEqual([1, 0.85])
+    expect(audios.every((a) => a.preservesPitch)).toBe(true)
     expect(audios[0]?.paused).toBe(true) // a new click stops the previous playback
   })
 
@@ -104,7 +108,10 @@ describe('pronunciation player', () => {
     await tick()
     audios[2]?.emit('ended')
     await repeat
-    expect(audios.slice(1).map((a) => a.url)).toEqual(['/api/audio/entries/7/slow', '/api/audio/entries/7/slow'])
+    expect(audios.slice(1).map((a) => [a.url, a.playbackRate])).toEqual([
+      ['/api/audio/entries/7', 0.85],
+      ['/api/audio/entries/7', 0.85],
+    ])
   })
 
   test('changing the card cancels a pending repeat', async () => {
@@ -130,6 +137,7 @@ describe('pronunciation player', () => {
     expect(speech.spoken[0]?.voice?.name).toBe('Jorge')
     expect(speech.spoken[0]?.rate).toBe(0.85)
     expect(statuses.at(-1)?.source).toBe('browser')
+    expect(statuses.at(-1)?.message).toContain('Brak nagrania')
   })
 
   test('browser without a Spanish voice shows "Brak dostępnej wymowy" and does not throw', async () => {
@@ -139,7 +147,7 @@ describe('pronunciation player', () => {
     expect(statuses.at(-1)).toEqual({ source: 'none', message: 'Brak dostępnej wymowy' })
   })
 
-  test('browser mode skips the recording request entirely', async () => {
+  test('without recordings the request is skipped entirely', async () => {
     const { player, audios, speech } = setup({ recordings: false })
     void player.play(phrase, 'normal')
     await tick()

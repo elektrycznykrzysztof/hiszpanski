@@ -1,4 +1,4 @@
-import { formatLessonName, type LessonPair, type LessonSummary } from '@hiszpanski/shared'
+import { formatLessonName, type LessonPair, type LessonSource, type LessonSummary } from '@hiszpanski/shared'
 import type { Db, Tx } from '../../platform/db'
 import { notFound } from '../../platform/http-errors'
 
@@ -6,7 +6,14 @@ export interface LessonRow {
   id: number
   number: number
   title: string | null
+  sourceId: string | null
+  sourceUnit: number | null
   createdAt: Date
+}
+
+export interface LessonSourceInput {
+  sourceId: string
+  sourceUnit: number
 }
 
 /** Next lesson number from a locked counter row: atomic, gap-free, never derived from COUNT(*). */
@@ -18,11 +25,12 @@ async function nextLessonNumber(tx: Tx): Promise<number> {
   return value
 }
 
-export async function insertLesson(db: Db, title: string | null): Promise<LessonRow> {
-  return db.$transaction(async (tx) => {
+export async function insertLesson(db: Db | Tx, title: string | null, source: LessonSourceInput | null = null): Promise<LessonRow> {
+  const create = async (tx: Tx) => {
     const number = await nextLessonNumber(tx)
-    return tx.lesson.create({ data: { number, title } })
-  })
+    return tx.lesson.create({ data: { number, title, ...(source ?? {}) } })
+  }
+  return '$transaction' in db ? (db as Db).$transaction(create) : create(db)
 }
 
 export async function findLesson(db: Db | Tx, number: number): Promise<LessonRow> {
@@ -51,11 +59,17 @@ export async function listLessonSummaries(db: Db): Promise<LessonSummary[]> {
   return lessons.map((lesson) => toSummary(lesson, byLesson.get(lesson.id)))
 }
 
+export function lessonSource(lesson: Pick<LessonRow, 'sourceId' | 'sourceUnit'>): LessonSource | null {
+  return lesson.sourceId !== null && lesson.sourceUnit !== null ? { id: lesson.sourceId, unit: lesson.sourceUnit } : null
+}
+
 export function toSummary(lesson: LessonRow, counts?: Pick<CountRow, 'pairs' | 'new_cards'>): LessonSummary {
+  const source = lessonSource(lesson)
   return {
     number: lesson.number,
     title: lesson.title,
-    displayName: formatLessonName(lesson.number, lesson.title),
+    source,
+    displayName: formatLessonName(lesson.number, lesson.title, source),
     pairCount: Number(counts?.pairs ?? 0),
     newCardCount: Number(counts?.new_cards ?? 0),
     createdAt: lesson.createdAt.toISOString(),
@@ -87,6 +101,8 @@ export async function listLessonPairs(db: Db | Tx, lessonId: number): Promise<Le
     position: row.position,
     spanish: row.entry.spanish,
     polish: row.entry.polish,
+    sourcePage: row.sourcePage,
+    needsReview: row.entry.needsReview,
     sharedWith: row.entry.lessons
       .filter((link) => link.lessonId !== row.lessonId)
       .map((link) => link.lesson.number)

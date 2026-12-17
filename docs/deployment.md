@@ -12,8 +12,9 @@ docker compose up -d --build
 - The app entrypoint runs `prisma migrate deploy` (retrying while the database starts), then
   starts the API, which also serves the web app.
 - Open <http://localhost:3000>. Health: <http://localhost:3000/api/health>.
-- Volumes: `hiszpanski_db-data` (database) and `hiszpanski_audio-data` (MP3, writable by the
-  non-root `bun` user). The database port is **not** published to the host.
+- Volumes: `hiszpanski_db-data` (database: lessons, progress and MP3 recordings) and
+  `hiszpanski_audio-data` (MP3 files of the previous version, mounted read-only and imported
+  into the database on start; safe to delete after a backup).
 - No secrets are baked into the image: `.env` is read at runtime and is excluded by
   `.gitignore` and `.dockerignore`.
 
@@ -79,13 +80,12 @@ Back up first (below). Migrations are forward-only.
 
 ## Backup and restore
 
-Back up the database **and** the recordings volume at the same time:
+Lessons, vocabulary, progress **and all MP3 recordings** are in PostgreSQL (`db-data`
+volume), so one database dump is a complete backup:
 
 ```bash
 mkdir -p backup
 docker compose exec -T db pg_dump -U hiszpanski -Fc hiszpanski > backup/db.dump
-docker run --rm -v hiszpanski_audio-data:/data -v "$PWD/backup":/backup alpine \
-  tar czf /backup/audio.tar.gz -C /data .
 cp .env backup/env.txt   # contains secrets: store safely
 ```
 
@@ -94,12 +94,10 @@ Restore on another computer (Docker installed, repository cloned):
 ```bash
 cp backup/env.txt .env
 docker compose up -d db
-docker compose exec -T db pg_restore -U hiszpanski -d hiszpanski --clean --if-exists < backup/db.dump
-docker volume create hiszpanski_audio-data
-docker run --rm -v hiszpanski_audio-data:/data -v "$PWD/backup":/backup alpine \
-  sh -c "tar xzf /backup/audio.tar.gz -C /data && chown -R 1000:1000 /data"
+docker compose exec -T db pg_restore -U hiszpanski -d hiszpanski --clean --if-exists --no-owner < backup/db.dump
 docker compose up -d --build
 ```
 
-The restored recordings are reused (no Azure calls). Missing ones can be recreated with
-„Uzupełnij brakujące nagrania”.
+Every restored recording plays immediately, even without `AZURE_SPEECH_KEY`; nothing is
+synthesised again. (Verified: a restored dump of the whole course played all 929 entries
+with zero Azure calls.)

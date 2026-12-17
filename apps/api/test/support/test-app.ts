@@ -6,7 +6,6 @@ import { createApp } from '../../src/app'
 import type { AppContext } from '../../src/app-context'
 import { loadConfig, type AppConfig } from '../../src/config'
 import { AudioService } from '../../src/modules/audio/audio-service'
-import { AudioStorage } from '../../src/modules/audio/audio-storage'
 import { AudioWorker } from '../../src/modules/audio/audio-worker'
 import { createAzureSynthesizer } from '../../src/modules/audio/azure-tts-client'
 import { RECORDING_FORMAT } from '../../src/modules/audio/recording-spec'
@@ -32,7 +31,9 @@ export async function resetDb(db: Db): Promise<void> {
   await db.$executeRawUnsafe(`TRUNCATE review_events, session_items, study_sessions, review_states, cards,
     lesson_entries, vocabulary_entries, lessons, pronunciation_assets, push_subscriptions RESTART IDENTITY CASCADE`)
   await db.$executeRawUnsafe(`UPDATE counters SET value = 0 WHERE name = 'lesson_number'`)
-  await db.$executeRawUnsafe(`UPDATE settings SET time_zone = 'Europe/Warsaw', reminder_enabled = true, reminder_time = '19:00'`)
+  await db.$executeRawUnsafe(
+    `UPDATE settings SET time_zone = 'Europe/Warsaw', reminder_enabled = true, reminder_time = '19:00', audio_paused_reason = NULL`,
+  )
 }
 
 export interface TestAppOptions {
@@ -48,7 +49,7 @@ export interface TestApp {
   clock: FixedClock
   azure: FakeAzure
   worker: AudioWorker | null
-  storage: AudioStorage
+  /** Read-only folder of old (file-based) MP3s; empty unless a test puts files there. */
   audioDir: string
   request(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<Response>
   json<T>(method: string, path: string, body?: unknown): Promise<T>
@@ -64,17 +65,14 @@ const BASE_ENV = {
 /** Builds the real Elysia app against the test database, a fake Azure endpoint and a temp audio dir. */
 export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
   const audioDir = options.audioDir ?? (await mkdtemp(join(tmpdir(), 'audio-test-')))
-  const config: AppConfig = loadConfig({ ...BASE_ENV, TTS_STORAGE_PATH: audioDir, ...options.env })
+  const config: AppConfig = loadConfig({ ...BASE_ENV, TTS_LEGACY_AUDIO_PATH: audioDir, ...options.env })
   const db = options.db ?? createDb(config.databaseUrl)
   const clock = options.clock ?? new FixedClock(new Date('2026-03-02T09:00:00Z'))
-  const storage = new AudioStorage(audioDir)
-  await storage.init()
   const azure = new FakeAzure()
   const worker =
-    config.tts.azureKey && config.tts.azureRegion && config.tts.provider === 'azure' && config.tts.cacheEnabled
+    config.tts.azureKey && config.tts.azureRegion && config.tts.provider === 'azure'
       ? new AudioWorker({
           db,
-          storage,
           clock,
           concurrency: 2,
           maxAttempts: config.tts.maxAttempts,
@@ -82,13 +80,13 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
             key: config.tts.azureKey,
             region: config.tts.azureRegion,
             endpoint: null,
-            timeoutMs: 1000,
+            timeoutMs: 200,
             format: RECORDING_FORMAT,
             fetch: azure.fetch,
           }),
         })
       : null
-  const audio = new AudioService({ db, tts: config.tts, storage, clock, onJobsQueued: () => worker?.resume() })
+  const audio = new AudioService({ db, tts: config.tts, clock, onJobsQueued: () => {} })
   let seed = 1
   const random = () => {
     seed = (seed * 16807) % 2147483647
@@ -113,7 +111,6 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     clock,
     azure,
     worker,
-    storage,
     audioDir,
     request,
     async json<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -149,8 +146,8 @@ export async function importText(app: TestApp, lesson: number, text: string) {
   const pairs = preview.lines
     .filter((l) => l.status === 'valid')
     .map((l) => ({ lineNumber: l.lineNumber, spanish: l.spanish, polish: l.polish }))
-  if (pairs.length === 0) return { added: 0, skippedDuplicates: preview.lines.length, audioJobsQueued: 0, linkedFromOtherLessons: 0 }
-  return app.json<{ added: number; skippedDuplicates: number; audioJobsQueued: number; linkedFromOtherLessons: number }>(
+  if (pairs.length === 0) return { added: 0, skippedDuplicates: preview.lines.length, linkedFromOtherLessons: 0 }
+  return app.json<{ added: number; skippedDuplicates: number; linkedFromOtherLessons: number }>(
     'POST',
     `/api/lessons/${lesson}/import`,
     { pairs },

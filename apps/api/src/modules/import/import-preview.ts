@@ -3,7 +3,7 @@ import type { Db } from '../../platform/db'
 import { HttpError } from '../../platform/http-errors'
 import type { AudioService } from '../audio/audio-service'
 import { findExistingEntries, type ExistingEntry } from './entry-lookup'
-import { pairKey } from './text-normalize'
+import { normalizeSpeech, pairKey } from './text-normalize'
 import { decodeUtf8, InvalidEncodingError, parsePairs, type ParsedLine } from './txt-parser'
 
 export function decodeImportFile(bytes: Uint8Array): string {
@@ -62,7 +62,7 @@ export async function previewImport(
   const valid = lines.filter((l) => l.status === 'valid')
   markDuplicates(lines, await findExistingEntries(db, valid), lessonId)
   const newTexts = lines.filter((l) => l.status === 'valid').map((l) => l.spanish)
-  const missingRecordings = audio.synthesisEnabled ? await audio.countMissing(newTexts) : 0
+  const speechTexts = newTexts.map(normalizeSpeech)
   return {
     lines,
     counts: {
@@ -71,9 +71,8 @@ export async function previewImport(
       duplicate: lines.filter((l) => l.status === 'duplicate').length,
     },
     audio: {
-      willSynthesize: audio.synthesisEnabled && missingRecordings > 0,
-      missingRecordings,
-      uniqueTexts: new Set(newTexts).size,
+      uniqueTexts: new Set(speechTexts).size,
+      readyRecordings: await audio.countReadyTexts(speechTexts),
     },
   }
 }

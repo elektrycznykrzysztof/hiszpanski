@@ -36,7 +36,7 @@ export function importRoutes(ctx: AppContext) {
       '/',
       async ({ params, body }) => {
         const lesson = await findLesson(ctx.db, parseId(params.number, 'numer lekcji'))
-        return commitImport({ db: ctx.db, audio: ctx.audio, clock: ctx.clock }, lesson.id, body.pairs)
+        return commitImport({ db: ctx.db, clock: ctx.clock }, lesson.id, body.pairs)
       },
       { body: t.Object({ pairs: t.Array(pairSchema, { maxItems: IMPORT_LIMITS.maxPairs + 1 }) }) },
     )

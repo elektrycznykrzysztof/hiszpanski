@@ -18,6 +18,21 @@ export class SynthesisRetryableError extends Error {
 /** Request rejected for a reason a retry cannot fix (bad SSML, invalid audio). */
 export class SynthesisPermanentError extends Error {}
 
+/**
+ * The request may have reached Azure, but no complete answer came back (timeout, connection
+ * reset, truncated body). Azure may have billed it, so it is never resent automatically.
+ */
+export class SynthesisUncertainError extends Error {}
+
+/** Errors raised before any byte was sent: the request certainly did not reach Azure. */
+const NOT_SENT_CODES = new Set(['ConnectionRefused', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'FailedToOpenSocket'])
+
+function errorCode(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null) return null
+  const code = (error as { code?: unknown }).code
+  return typeof code === 'string' ? code : null
+}
+
 export type FetchLike = (input: string, init: RequestInit) => Promise<Response>
 
 export interface AzureClientOptions {
@@ -68,8 +83,10 @@ async function send(fetchFn: FetchLike, url: string, ssml: string, options: Azur
       signal: AbortSignal.timeout(options.timeoutMs),
     })
   } catch (error) {
-    const reason = error instanceof Error ? error.name : 'unknown'
-    throw new SynthesisRetryableError(`network error (${reason})`, null)
+    const code = errorCode(error)
+    if (code && NOT_SENT_CODES.has(code)) throw new SynthesisRetryableError(`connection failed (${code})`, null)
+    const reason = code ?? (error instanceof Error ? error.name : 'unknown')
+    throw new SynthesisUncertainError(`no complete response (${reason})`)
   }
 }
 
@@ -93,6 +110,6 @@ async function readBody(response: Response): Promise<Uint8Array> {
   try {
     return new Uint8Array(await response.arrayBuffer())
   } catch {
-    throw new SynthesisRetryableError('incomplete response body', null)
+    throw new SynthesisUncertainError('incomplete response body')
   }
 }
