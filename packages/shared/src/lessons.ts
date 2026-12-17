@@ -3,6 +3,8 @@ import type { LessonAudioStatus } from './audio'
 export interface LessonSource {
   id: string
   unit: number
+  /** Part of the unit, 1..n (a unit is split into lessons of at most 25 pairs). */
+  part: number | null
 }
 
 export interface LessonSummary {

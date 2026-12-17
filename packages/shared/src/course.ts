@@ -7,8 +7,14 @@ export interface CourseUnitInfo {
   lastPage: number
 }
 
+/** A course unit is split into lessons with at most this many pairs. */
+export const MAX_PAIRS_PER_LESSON = 25
+
 export interface CourseLessonAudio extends AudioStats {
   unit: number
+  part: number
+  /** Number of lessons the unit is split into. */
+  parts: number
   title: string
   /** Null until the course was imported. */
   lessonNumber: number | null

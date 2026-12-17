@@ -64,3 +64,27 @@ export async function loadCourseItems(course: CourseDefinition): Promise<CourseI
   }
   return items
 }
+
+/**
+ * Splits a unit's items (in book order) into the fewest lessons of at most `maxPerPart`
+ * items, as evenly as possible: 55 → 19 + 18 + 18.
+ */
+export function splitIntoParts<T>(items: T[], maxPerPart: number): T[][] {
+  if (items.length === 0) return []
+  const parts = Math.ceil(items.length / maxPerPart)
+  const base = Math.floor(items.length / parts)
+  const larger = items.length % parts
+  const result: T[][] = []
+  let start = 0
+  for (let i = 0; i < parts; i++) {
+    const size = base + (i < larger ? 1 : 0)
+    result.push(items.slice(start, start + size))
+    start += size
+  }
+  return result
+}
+
+/** "Nosotros y nosotras (2/7)"; a unit that fits in one lesson keeps its plain title. */
+export function partTitle(title: string, part: number, parts: number): string {
+  return parts > 1 ? `${title} (${part}/${parts})` : title
+}

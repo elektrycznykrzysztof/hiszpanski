@@ -18,7 +18,8 @@ docker compose up -d --build
 Otwórz <http://localhost:3000>. „Dodaj lekcję” → w lekcji „Importuj TXT” (jedna para w wierszu:
 `Buenos días - Dzień dobry`) → podgląd → „Zatwierdź import” → „Ucz się nowych par”.
 Kurs Aula Internacional Plus 1 (rozdziały 0–9): na stronie głównej „Otwórz kurs” → „Importuj
-kurs (Aula 0–9)”. Nagrania Azure: wpisz `AZURE_SPEECH_KEY` i `AZURE_SPEECH_REGION` w `.env`,
+kurs (Aula 0–9)”. Każdy rozdział jest podzielony na lekcje po najwyżej 25 par, np.
+„Aula 1 — Nosotros y nosotras (2/7)”. Nagrania Azure: wpisz `AZURE_SPEECH_KEY` i `AZURE_SPEECH_REGION` w `.env`,
 `docker compose up -d`, na stronie kursu sprawdź podsumowanie (liczba tekstów i znaków) i
 kliknij „Wygeneruj brakujące nagrania” → „Tak, wygeneruj”. Nagrania są zapisywane w bazie;
 jedna kopia bazy (`pg_dump`) obejmuje lekcje, postępy i nagrania. SSML: w lekcji „Pobierz SSML (.txt)”.

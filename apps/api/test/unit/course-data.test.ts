@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { AULA_COURSE } from '../../src/modules/course/course-catalog'
-import { loadCourseItems, parseCourseData } from '../../src/modules/course/course-data'
+import { loadCourseItems, parseCourseData, partTitle, splitIntoParts } from '../../src/modules/course/course-data'
 
 describe('Aula Internacional Plus 1 data', () => {
   test('covers exactly units 0–9 and every page lies inside its unit', async () => {
@@ -43,5 +43,23 @@ describe('Aula Internacional Plus 1 data', () => {
       ['alto', false],
       ['x/y', true],
     ])
+  })
+})
+
+describe('splitting units into lessons of at most 25 pairs', () => {
+  const range = (n: number) => Array.from({ length: n }, (_, i) => i)
+
+  test('fewest parts, sizes as even as possible, order kept', () => {
+    expect(splitIntoParts(range(55), 25).map((p) => p.length)).toEqual([19, 18, 18])
+    expect(splitIntoParts(range(25), 25).map((p) => p.length)).toEqual([25])
+    expect(splitIntoParts(range(26), 25).map((p) => p.length)).toEqual([13, 13])
+    expect(splitIntoParts(range(167), 25).map((p) => p.length)).toEqual([24, 24, 24, 24, 24, 24, 23])
+    expect(splitIntoParts(range(55), 25).flat()).toEqual(range(55))
+    expect(splitIntoParts([], 25)).toEqual([])
+  })
+
+  test('titles carry the part number only when a unit has several parts', () => {
+    expect(partTitle('Día a día', 2, 3)).toBe('Día a día (2/3)')
+    expect(partTitle('Día a día', 1, 1)).toBe('Día a día')
   })
 })

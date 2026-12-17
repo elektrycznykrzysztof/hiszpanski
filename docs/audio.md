@@ -54,7 +54,7 @@ exists (after a course import, a TXT import, a generation request and on start-u
 
 ## Generation („Wygeneruj brakujące nagrania”)
 
-Available on the course page (whole course, 10 lessons in one approval) and on each course
+Available on the course page (whole course, all 44 lessons in one approval) and on each course
 lesson page. The confirmation panel shows the summary: missing unique texts, characters to
 send, pairs that reuse an existing recording, items marked for review (skipped), voice and
 format. Only after „Tak, wygeneruj” the API (`confirmCost: true`) queues the work; the rest
