@@ -132,6 +132,28 @@ export class AudioService {
     return job ? STATE_BY_STATUS[job.status] : 'missing'
   }
 
+  /** Recording state of each entry ("Brak nagrania" = missing). Never synthesizes. */
+  async recordingStates(entryIds: number[]): Promise<Map<number, RecordingState>> {
+    const entries = await this.deps.db.vocabularyEntry.findMany({
+      where: { id: { in: entryIds } },
+      select: { id: true, speechText: true, needsReview: true, audioAsset: { select: { status: true } } },
+    })
+    const keyOf = (text: string) => recordingKey(recordingSpec(this.deps.tts, text))
+    const unready = entries.filter((e) => e.audioAsset?.status !== 'READY' && !e.needsReview)
+    const jobs = await this.deps.db.pronunciationAsset.findMany({
+      where: { key: { in: unready.map((e) => keyOf(e.speechText)) } },
+      select: { key: true, status: true },
+    })
+    const jobState = new Map(jobs.map((j) => [j.key, STATE_BY_STATUS[j.status]]))
+    return new Map(
+      entries.map((e): [number, RecordingState] => {
+        if (e.audioAsset?.status === 'READY') return [e.id, 'ready']
+        if (e.needsReview) return [e.id, 'review']
+        return [e.id, jobState.get(keyOf(e.speechText)) ?? 'missing']
+      }),
+    )
+  }
+
   private plan(texts: string[]): PlannedRecording[] {
     return [...new Set(texts)].map((text) => {
       const spec = recordingSpec(this.deps.tts, text)
@@ -151,7 +173,7 @@ export class AudioService {
       FROM lesson_entries le
       JOIN vocabulary_entries v ON v.id = le.entry_id
       LEFT JOIN pronunciation_assets a ON a.id = v.audio_asset_id
-      WHERE le.lesson_id = ANY(${lessonIds}::int[])`
+      WHERE le.lesson_id = ANY(${lessonIds}::int[]) AND le.status = 'ACTIVE'`
   }
 
   private async utteranceRows(lessonIds: number[]): Promise<UtteranceRow[]> {

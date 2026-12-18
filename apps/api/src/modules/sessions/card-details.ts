@@ -15,7 +15,7 @@ export interface CardDetails {
 export async function loadCardDetails(db: Db | Tx, cardIds: number[]): Promise<Map<number, CardDetails>> {
   const cards = await db.card.findMany({
     where: { id: { in: cardIds } },
-    include: { entry: { include: { lessons: { include: { lesson: { select: { number: true } } } } } } },
+    include: { entry: { include: { lessons: { where: { status: 'ACTIVE' }, include: { lesson: { select: { number: true } } } } } } },
   })
   return new Map(
     cards.map((card) => [

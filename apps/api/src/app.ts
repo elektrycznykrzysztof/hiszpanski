@@ -4,6 +4,7 @@ import { audioRoutes } from './modules/audio/audio-routes'
 import { courseRoutes } from './modules/course/course-routes'
 import { healthRoutes } from './modules/health/health-routes'
 import { importRoutes } from './modules/import/import-routes'
+import { lessonItemRoutes } from './modules/lessons/lesson-item-routes'
 import { lessonRoutes } from './modules/lessons/lesson-routes'
 import { reminderRoutes } from './modules/reminders/reminder-routes'
 import { sessionRoutes } from './modules/sessions/session-routes'
@@ -17,6 +18,7 @@ function api(ctx: AppContext) {
   return new Elysia({ prefix: '/api' })
     .use(healthRoutes(ctx))
     .use(lessonRoutes(ctx))
+    .use(lessonItemRoutes(ctx))
     .use(importRoutes(ctx))
     .use(ssmlRoutes(ctx))
     .use(audioRoutes(ctx))

@@ -9,6 +9,9 @@ import {
 } from '../scheduling/review-ranking'
 import { shuffle, spreadSiblings } from './session-queue'
 
+/** A pair removed from every lesson pauses its reviews (history and schedule are kept). */
+export const ACTIVE_CARD = { entry: { lessons: { some: { status: 'ACTIVE' as const } } } }
+
 export const ENCORE_LIMIT = 10
 export const PRACTICE_LIMIT = 20
 
@@ -21,7 +24,7 @@ export interface QueuedCard {
 /** Cards of the lesson in one direction that were never graded in a learning stage. */
 export async function newLessonCards(tx: Tx, lessonId: number, direction: Direction): Promise<QueuedCard[]> {
   const links = await tx.lessonEntry.findMany({
-    where: { lessonId },
+    where: { lessonId, status: 'ACTIVE' },
     orderBy: { position: 'asc' },
     include: { entry: { include: { cards: { where: { direction }, include: { reviewState: true } } } } },
   })
@@ -57,6 +60,7 @@ async function candidates(db: Db | Tx, dueOnOrBefore: LocalDay | null): Promise<
     where: {
       introducedAt: { not: null },
       dueDay: dueOnOrBefore ? { lte: dayToDate(dueOnOrBefore) } : { not: null },
+      card: ACTIVE_CARD,
     },
     include: { card: { select: { entryId: true } } },
   })
@@ -79,7 +83,7 @@ export function dueCandidates(db: Db | Tx, today: LocalDay): Promise<ReviewCandi
 /** Cards that failed at least once in this session; used for the post-lesson encore. */
 async function strugglingCards(tx: Tx, sessionId: number): Promise<QueuedCard[]> {
   const events = await tx.reviewEvent.findMany({
-    where: { sessionId, quality: { lt: 3 } },
+    where: { sessionId, quality: { lt: 3 }, card: ACTIVE_CARD },
     distinct: ['cardId'],
     orderBy: { cardId: 'asc' },
     include: { card: { select: { entryId: true } } },

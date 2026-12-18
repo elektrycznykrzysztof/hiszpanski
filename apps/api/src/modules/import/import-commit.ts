@@ -64,13 +64,16 @@ async function upsertEntries(tx: Tx, pairs: CleanPair[]): Promise<Map<string, nu
 }
 
 async function linkEntries(tx: Tx, lessonId: number, entryIds: number[]): Promise<number[]> {
-  const linked = await tx.lessonEntry.findMany({ where: { lessonId, entryId: { in: entryIds } }, select: { entryId: true } })
+  const linked = await tx.lessonEntry.findMany({ where: { lessonId, entryId: { in: entryIds } }, select: { entryId: true, status: true } })
+  // A pair the user removed from this lesson earlier comes back with its progress.
+  const removed = linked.filter((l) => l.status === 'REMOVED').map((l) => l.entryId)
+  await tx.lessonEntry.updateMany({ where: { lessonId, entryId: { in: removed } }, data: { status: 'ACTIVE', version: { increment: 1 } } })
   const already = new Set(linked.map((l) => l.entryId))
   const fresh = entryIds.filter((id) => !already.has(id))
   const last = await tx.lessonEntry.aggregate({ where: { lessonId }, _max: { position: true } })
   const start = (last._max.position ?? 0) + 1
   await tx.lessonEntry.createMany({ data: fresh.map((entryId, i) => ({ lessonId, entryId, position: start + i })) })
-  return fresh
+  return [...fresh, ...removed]
 }
 
 export async function ensureCards(tx: Tx, entryIds: number[]): Promise<void> {

@@ -5,8 +5,8 @@ import { RouterLink, useRouter } from 'vue-router'
 import { api } from '../../api/endpoints'
 import ErrorMessage from '../../components/ErrorMessage.vue'
 import AudioStatusPanel from './AudioStatusPanel.vue'
-import PairList from './PairList.vue'
 import SsmlDownload from './SsmlDownload.vue'
+import WordsSection from '../words/WordsSection.vue'
 
 const props = defineProps<{ number: number }>()
 const router = useRouter()
@@ -51,8 +51,8 @@ watch(() => props.number, load)
       </button>
       <RouterLink :to="`/lessons/${lesson.number}/import`" class="btn btn-secondary">⇪ Importuj TXT</RouterLink>
     </div>
+    <WordsSection :lesson="lesson" @changed="load" />
     <SsmlDownload v-if="lesson.pairCount > 0" :number="lesson.number" />
     <AudioStatusPanel v-if="lesson.pairCount > 0" :number="lesson.number" :status="lesson.audio" @changed="load" />
-    <PairList :pairs="lesson.pairs" :number="lesson.number" />
   </template>
 </template>

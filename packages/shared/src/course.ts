@@ -19,6 +19,11 @@ export interface CourseLessonAudio extends AudioStats {
   /** Null until the course was imported. */
   lessonNumber: number | null
   displayName: string
+  /** Coverage of the book: items of this lesson in the source data vs the active word list. */
+  sourceItems: number
+  removedSourceItems: number
+  editedItems: number
+  manualItems: number
 }
 
 export interface CourseOverview {

@@ -1,4 +1,5 @@
 import type {
+  AddLessonItemRequest,
   AudioConfig,
   CheckRequest,
   DashboardStats,
@@ -10,6 +11,7 @@ import type {
   ImportPairInput,
   ImportPreview,
   LessonDetail,
+  LessonItemResult,
   LessonSummary,
   OverrideRequest,
   PushSubscriptionInput,
@@ -17,6 +19,7 @@ import type {
   SessionState,
   SsmlProfile,
   StartReviewResult,
+  UpdateLessonItemRequest,
   UpdateReminderSettings,
 } from '@hiszpanski/shared'
 import { createClient } from './client'
@@ -28,6 +31,11 @@ export const api = {
   lessons: () => client.get<LessonSummary[]>('/lessons'),
   createLesson: (title: string | null) => client.post<LessonSummary>('/lessons', { title }),
   lesson: (number: number) => client.get<LessonDetail>(`/lessons/${number}`),
+  addItem: (number: number, body: AddLessonItemRequest) => client.post<LessonItemResult>(`/lessons/${number}/items`, body),
+  updateItem: (number: number, itemId: number, body: UpdateLessonItemRequest) =>
+    client.put<LessonItemResult>(`/lessons/${number}/items/${itemId}`, body),
+  removeItem: (number: number, itemId: number) => client.delete<LessonItemResult>(`/lessons/${number}/items/${itemId}`, {}),
+  restoreItem: (number: number, itemId: number) => client.post<LessonItemResult>(`/lessons/${number}/items/${itemId}/restore`),
   previewImport: (number: number, file: ArrayBuffer) => client.upload<ImportPreview>(`/lessons/${number}/import/preview`, file),
   commitImport: (number: number, pairs: ImportPairInput[]) => client.post<ImportCommitResult>(`/lessons/${number}/import`, { pairs }),
   generateLessonAudio: (number: number) =>

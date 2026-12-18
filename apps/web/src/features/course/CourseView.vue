@@ -106,10 +106,16 @@ onBeforeUnmount(() => timer !== null && window.clearTimeout(timer))
             </tr>
           </thead>
           <tbody>
-            <tr v-for="lesson in course.lessons" :key="lesson.unit">
+            <tr v-for="lesson in course.lessons" :key="`${lesson.unit}-${lesson.part}`">
               <th scope="row">
                 <RouterLink v-if="lesson.lessonNumber" :to="`/lessons/${lesson.lessonNumber}`">{{ lesson.displayName }}</RouterLink>
                 <span v-else>{{ lesson.displayName }}</span>
+                <small v-if="lesson.removedSourceItems || lesson.editedItems || lesson.manualItems" class="coverage">
+                  z książki {{ lesson.sourceItems }}<template v-if="lesson.removedSourceItems">
+                    · usunięte {{ lesson.removedSourceItems }}</template><template v-if="lesson.editedItems">
+                    · poprawione {{ lesson.editedItems }}</template><template v-if="lesson.manualItems">
+                    · własne {{ lesson.manualItems }}</template>
+                </small>
               </th>
               <td>{{ lesson.pairs }}</td>
               <td>{{ lesson.utterances }}</td>

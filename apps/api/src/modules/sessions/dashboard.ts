@@ -3,6 +3,7 @@ import { dayToDate, localDay, localTime } from '../../platform/calendar'
 import type { Clock } from '../../platform/clock'
 import type { Db } from '../../platform/db'
 import { loadSettings } from '../reminders/settings-repository'
+import { ACTIVE_CARD } from './session-builder'
 import { nextDueDay } from './session-state'
 
 export function reminderMessage(due: number, afterReminderTime: boolean): string | null {
@@ -15,7 +16,7 @@ export async function dashboardStats(db: Db, clock: Clock): Promise<DashboardSta
   const settings = await loadSettings(db)
   const now = clock.now()
   const today = localDay(now, settings.timeZone)
-  const introduced = { introducedAt: { not: null } }
+  const introduced = { introducedAt: { not: null }, card: ACTIVE_CARD }
   const [overdue, dueToday, active] = await Promise.all([
     db.reviewState.count({ where: { ...introduced, dueDay: { lt: dayToDate(today) } } }),
     db.reviewState.count({ where: { ...introduced, dueDay: dayToDate(today) } }),

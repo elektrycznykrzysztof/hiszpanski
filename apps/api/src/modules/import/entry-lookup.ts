@@ -16,7 +16,7 @@ export async function findExistingEntries(
   if (spanishKeys.length === 0) return new Map()
   const rows = await db.vocabularyEntry.findMany({
     where: { spanishKey: { in: spanishKeys } },
-    include: { lessons: { include: { lesson: { select: { number: true } } } } },
+    include: { lessons: { where: { status: 'ACTIVE' }, include: { lesson: { select: { number: true } } } } },
   })
   const wanted = new Set(pairs.map((p) => pairKey(p.spanish, p.polish)))
   const result = new Map<string, ExistingEntry>()

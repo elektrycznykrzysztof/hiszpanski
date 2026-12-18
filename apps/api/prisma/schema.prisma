@@ -95,19 +95,43 @@ model VocabularyEntry {
 }
 
 model LessonEntry {
-  lessonId Int             @map("lesson_id")
-  entryId  Int             @map("entry_id")
-  position Int
-  /// Printed page of the source book (course lessons only).
-  sourcePage Int?          @map("source_page")
-  addedAt  DateTime        @default(now()) @map("added_at") @db.Timestamptz(3)
-  lesson   Lesson          @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  entry    VocabularyEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  /// Stable identity of a lesson item; survives edits that relink it to another pair.
+  id            Int              @id @default(autoincrement())
+  lessonId      Int              @map("lesson_id")
+  entryId       Int              @map("entry_id")
+  position      Int
+  /// Printed page of the source book (course lessons only); kept when the user edits the item.
+  sourcePage    Int?             @map("source_page")
+  /// Stable id of the source item ("unit|spanish|polish" as in the book data); null for manual items.
+  sourceKey     String?          @map("source_key")
+  origin        LessonItemOrigin @default(MANUAL)
+  /// REMOVED = excluded from this lesson by the user; kept so a re-import never brings it back.
+  status        LessonItemStatus @default(ACTIVE)
+  edited        Boolean          @default(false)
+  /// Optimistic concurrency for edits from several devices.
+  version       Int              @default(0)
+  /// Client request id of the last change; makes retried or double-clicked saves idempotent.
+  lastRequestId String?          @map("last_request_id")
+  addedAt       DateTime         @default(now()) @map("added_at") @db.Timestamptz(3)
+  updatedAt     DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  lesson        Lesson           @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  entry         VocabularyEntry  @relation(fields: [entryId], references: [id], onDelete: Restrict)
 
-  @@id([lessonId, entryId])
+  @@unique([lessonId, entryId])
   @@unique([lessonId, position])
+  @@unique([lessonId, sourceKey])
   @@index([entryId])
   @@map("lesson_entries")
+}
+
+enum LessonItemOrigin {
+  SOURCE
+  MANUAL
+}
+
+enum LessonItemStatus {
+  ACTIVE
+  REMOVED
 }
 
 model Card {

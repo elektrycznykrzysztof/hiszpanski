@@ -3,6 +3,7 @@ import { dateToDay, dayToDate, type LocalDay } from '../../platform/calendar'
 import type { Db, Tx } from '../../platform/db'
 import { notFound } from '../../platform/http-errors'
 import { loadCardDetails, promptOf } from './card-details'
+import { ACTIVE_CARD } from './session-builder'
 import { buildSummary } from './session-summary'
 
 export async function currentItem(db: Db | Tx, sessionId: number) {
@@ -36,14 +37,14 @@ async function dueOutside(db: Db | Tx, sessionId: number, today: LocalDay): Prom
     where: {
       introducedAt: { not: null },
       dueDay: { lte: dayToDate(today) },
-      card: { sessionItems: { none: { sessionId, status: { not: 'GRADED' } } } },
+      card: { ...ACTIVE_CARD, sessionItems: { none: { sessionId, status: { not: 'GRADED' } } } },
     },
   })
 }
 
 export async function nextDueDay(db: Db | Tx, after: LocalDay): Promise<LocalDay | null> {
   const next = await db.reviewState.findFirst({
-    where: { introducedAt: { not: null }, dueDay: { gt: dayToDate(after) } },
+    where: { introducedAt: { not: null }, dueDay: { gt: dayToDate(after) }, card: ACTIVE_CARD },
     orderBy: { dueDay: 'asc' },
     select: { dueDay: true },
   })

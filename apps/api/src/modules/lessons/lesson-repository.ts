@@ -1,4 +1,5 @@
 import { formatLessonName, type LessonPair, type LessonSource, type LessonSummary } from '@hiszpanski/shared'
+import type { Prisma } from '../../generated/prisma/client'
 import type { Db, Tx } from '../../platform/db'
 import { notFound } from '../../platform/http-errors'
 
@@ -64,6 +65,7 @@ export async function listLessonSummaries(db: Db): Promise<LessonSummary[]> {
     FROM lesson_entries le
     JOIN cards c ON c.entry_id = le.entry_id
     LEFT JOIN review_states rs ON rs.card_id = c.id
+    WHERE le.status = 'ACTIVE'
     GROUP BY le.lesson_id`
   const byLesson = new Map(counts.map((row) => [row.lesson_id, row]))
   return lessons.map((lesson) => toSummary(lesson, byLesson.get(lesson.id)))
@@ -96,28 +98,50 @@ export async function lessonCounts(db: Db, lessonId: number): Promise<CountRow |
     FROM lesson_entries le
     JOIN cards c ON c.entry_id = le.entry_id
     LEFT JOIN review_states rs ON rs.card_id = c.id
-    WHERE le.lesson_id = ${lessonId}
+    WHERE le.lesson_id = ${lessonId} AND le.status = 'ACTIVE'
     GROUP BY le.lesson_id`
   return rows[0]
 }
 
-/** Pairs owned by the lesson, in import order. */
-export async function listLessonPairs(db: Db | Tx, lessonId: number): Promise<LessonPair[]> {
-  const rows = await db.lessonEntry.findMany({
-    where: { lessonId },
-    orderBy: { position: 'asc' },
-    include: { entry: { include: { lessons: { include: { lesson: { select: { number: true } } } } } } },
-  })
-  return rows.map((row) => ({
+/** A lesson item as stored; the recording state is added by the audio module. */
+export type StoredLessonPair = Omit<LessonPair, 'audio'>
+
+const ITEM_INCLUDE = {
+  entry: { include: { lessons: { where: { status: 'ACTIVE' as const }, include: { lesson: { select: { number: true } } } } } },
+}
+
+type ItemRow = Prisma.LessonEntryGetPayload<{ include: typeof ITEM_INCLUDE }>
+
+function toPair(row: ItemRow): StoredLessonPair {
+  return {
+    itemId: row.id,
     entryId: row.entryId,
     position: row.position,
     spanish: row.entry.spanish,
     polish: row.entry.polish,
     sourcePage: row.sourcePage,
     needsReview: row.entry.needsReview,
+    origin: row.origin === 'SOURCE' ? 'source' : 'manual',
+    edited: row.edited,
+    version: row.version,
     sharedWith: row.entry.lessons
       .filter((link) => link.lessonId !== row.lessonId)
       .map((link) => link.lesson.number)
       .sort((a, b) => a - b),
-  }))
+  }
+}
+
+/** Active items of the lesson, in list order. Removed items are left out everywhere. */
+export async function listLessonPairs(db: Db | Tx, lessonId: number): Promise<StoredLessonPair[]> {
+  const rows = await db.lessonEntry.findMany({
+    where: { lessonId, status: 'ACTIVE' },
+    orderBy: { position: 'asc' },
+    include: ITEM_INCLUDE,
+  })
+  return rows.map(toPair)
+}
+
+export async function findLessonItem(db: Db | Tx, itemId: number): Promise<StoredLessonPair | null> {
+  const row = await db.lessonEntry.findUnique({ where: { id: itemId }, include: ITEM_INCLUDE })
+  return row ? toPair(row) : null
 }

@@ -1,4 +1,5 @@
 import { dayToDate, localDay, localTime } from '../../platform/calendar'
+import { ACTIVE_CARD } from '../sessions/session-builder'
 import type { Clock } from '../../platform/clock'
 import type { Db } from '../../platform/db'
 import { reminderMessage } from '../sessions/dashboard'
@@ -27,7 +28,7 @@ export async function sendDueReminders(db: Db, clock: Clock, sender: PushSender)
   const now = clock.now()
   if (localTime(now, settings.timeZone) < settings.reminderTime) return { sent: 0, skipped: 'too_early' }
   const today = dayToDate(localDay(now, settings.timeZone))
-  const due = await db.reviewState.count({ where: { introducedAt: { not: null }, dueDay: { lte: today } } })
+  const due = await db.reviewState.count({ where: { introducedAt: { not: null }, dueDay: { lte: today }, card: ACTIVE_CARD } })
   if (due === 0) return { sent: 0, skipped: 'nothing_due' }
   const payload = JSON.stringify({ title: 'Hiszpański', body: reminderMessage(due, true), url: '/' })
   let sent = 0

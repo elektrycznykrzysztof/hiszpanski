@@ -1,4 +1,4 @@
-import type { LessonAudioStatus } from './audio'
+import type { LessonAudioStatus, RecordingState } from './audio'
 
 export interface LessonSource {
   id: string
@@ -18,7 +18,11 @@ export interface LessonSummary {
   createdAt: string
 }
 
+export type LessonItemOrigin = 'source' | 'manual'
+
 export interface LessonPair {
+  /** Stable id of the item in this lesson (survives edits). */
+  itemId: number
   entryId: number
   position: number
   spanish: string
@@ -26,6 +30,13 @@ export interface LessonPair {
   /** Printed page in the course book; null for the user's own lessons. */
   sourcePage: number | null
   needsReview: boolean
+  /** "source" = from the course book, "manual" = added by the user ("Dodane ręcznie"). */
+  origin: LessonItemOrigin
+  /** Changed by the user ("Edytowano"). */
+  edited: boolean
+  /** Send back as expectedVersion when editing or removing. */
+  version: number
+  audio: RecordingState
   /** Other lessons that contain the same pair (they share learning history). */
   sharedWith: number[]
 }
@@ -52,3 +63,32 @@ export function formatLessonName(number: number, title: string | null, source: L
 export type SsmlProfile = 'azure' | 'custom'
 
 export const SSML_PROFILES: readonly SsmlProfile[] = ['azure', 'custom']
+
+export const LESSON_ITEM_MAX_LENGTH = 300
+
+export interface AddLessonItemRequest {
+  spanish: string
+  polish: string
+  /** Random id per save attempt; a retried or double-clicked save is applied once. */
+  requestId: string
+}
+
+export interface UpdateLessonItemRequest extends AddLessonItemRequest {
+  expectedVersion: number
+}
+
+export interface LessonItemResult {
+  item: LessonPair
+  /** True when a previously removed pair came back with its progress and recording. */
+  restored: boolean
+}
+
+/** Error details of a 409 "duplicate": the identical pair already in this lesson. */
+export interface DuplicateItemDetails {
+  itemId: number
+}
+
+/** Error details of a 409 "conflict": someone saved a newer version (e.g. on another device). */
+export interface ItemConflictDetails {
+  current: LessonPair
+}
