@@ -37,11 +37,11 @@ database-free.
 
 | Module | Pure logic (no I/O) | Use cases / I/O | Routes |
 | --- | --- | --- | --- |
-| `lessons` | – | `lesson-repository.ts` (atomic numbering, listing) | `lesson-routes.ts` |
+| `lessons` | – | `lesson-repository.ts` (atomic numbering, listing), `lesson-items.ts` (add/edit/remove/restore words) | `lesson-routes.ts`, `lesson-item-routes.ts` |
 | `import` | `txt-parser.ts`, `text-normalize.ts` | `import-preview.ts`, `import-commit.ts`, `entry-lookup.ts` | `import-routes.ts` |
 | `answers` | `answer-check.ts` | – | – |
 | `scheduling` | `sm2.ts`, `review-ranking.ts` | – | – |
-| `sessions` | `session-queue.ts` | `session-flow.ts` (start, stages), `session-grading.ts` (check/override/grade), `session-builder.ts`, `session-state.ts`, `session-summary.ts`, `dashboard.ts` | `session-routes.ts` |
+| `sessions` | `session-queue.ts` | `session-flow.ts` (start, stages), `session-grading.ts` (check/override/grade), `session-builder.ts`, `session-state.ts`, `session-summary.ts`, `session-sync.ts` (word-list changes in running sessions), `dashboard.ts` | `session-routes.ts` |
 | `reminders` | – | `settings-repository.ts`, `reminder-scheduler.ts`, `push-sender.ts` | `reminder-routes.ts` |
 | `audio` | `recording-spec.ts` (key), `utterance-ssml.ts`, `mp3.ts`, `audio-stats.ts` | `azure-tts-client.ts`, `audio-repository.ts` (queue + BYTEA store), `legacy-audio.ts` (old files), `audio-worker.ts`, `audio-service.ts` | `audio-routes.ts` |
 | `course` | `course-catalog.ts` (units, pages), `course-data.ts` (parser/validator) | `course-import.ts` (idempotent upsert), `course-overview.ts` | `course-routes.ts` |
@@ -69,7 +69,8 @@ Basic auth.
 | --- | --- |
 | `api/` | `client.ts` (fetch wrapper, typed `ApiError`), `endpoints.ts` (one function per endpoint) |
 | `features/home` | dashboard, reminder banner, lesson creation and list |
-| `features/lessons` | lesson page, pair list (page numbers), SSML download, recording status |
+| `features/lessons` | lesson page, SSML download, recording status |
+| `features/words` | „Słówka”: word list with add/edit/remove/undo forms, duplicate and conflict handling |
 | `features/course` | Aula 0–9 page: import/update, per-lesson and total summary, generation with cost confirmation |
 | `features/import` | TXT preview/fix/skip/commit (`import-draft.ts` holds the pure rules) |
 | `features/study` | flashcard, feedback, rating, summary, `useStudySession` composable |

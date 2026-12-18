@@ -83,6 +83,14 @@ corrections, has been passed (a correction failed again is re-queued again).
 After stage 2 of a lesson, cards that were failed in this session are appended to stage 3
 as `ENCORE` items (max 10, only if fewer than 50 cards are due). They never move schedules.
 
+### Word-list changes during a session
+
+Adding a word to a lesson puts it in the next learning session of that lesson, also when the
+lesson was completed. Removing a word drops its unanswered questions from running sessions
+without a grade (from review/practice sessions too when no other lesson has it). Editing a
+word turns its open question into the corrected one, unanswered and without a penalty; graded
+answers stay as they were. Other devices get `409` with the new state and show the change.
+
 ### Resume rules
 Every step is stored: stage, queue order (`position`), corrections, current item (first
 non-graded by position) and the check result of a checked-but-ungraded item. „Przerwij i

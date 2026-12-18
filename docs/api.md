@@ -41,14 +41,24 @@ Not protected by Basic auth.
 | --- | --- | --- | --- |
 | GET | `/lessons` | – | `LessonSummary[]` |
 | POST | `/lessons` | `{ "title": "Powitania" \| null }` | `201 LessonSummary` |
-| GET | `/lessons/:number` | – | `LessonDetail` (pairs in order + audio status) |
+| GET | `/lessons/:number` | – | `LessonDetail` (active items in order + audio status) |
+| POST | `/lessons/:number/items` | `{ "spanish", "polish", "requestId" }` | `201 LessonItemResult`; `200` with `restored: true` when a removed item came back |
+| PUT | `/lessons/:number/items/:itemId` | `{ "spanish", "polish", "requestId", "expectedVersion" }` | `LessonItemResult` |
+| DELETE | `/lessons/:number/items/:itemId` | – | `LessonItemResult` (item now removed) |
+| POST | `/lessons/:number/items/:itemId/restore` | – | `LessonItemResult` („Cofnij”) |
+
+Word-list items: both sides are required (`422 validation`), extra spaces are removed, accents
+and punctuation are kept. A pair already active in the lesson gives `409 duplicate` with
+`details.itemId`. A stale `expectedVersion` gives `409 conflict` with `details.current` (the
+saved item). Repeating a request with the same `requestId` returns the saved result without a
+second change. An item of another lesson is `404`. None of these calls contacts Azure.
 
 ```json
 { "number": 1, "title": "Powitania", "displayName": "Lekcja 1 — Powitania", "pairCount": 4,
   "newCardCount": 8, "createdAt": "2026-03-02T09:00:00.000Z",
   "source": null,
-  "pairs": [{ "entryId": 1, "position": 1, "spanish": "Buenos días", "polish": "Dzień dobry", "sourcePage": null,
-              "needsReview": false, "sharedWith": [] }],
+  "pairs": [{ "itemId": 1, "entryId": 1, "position": 1, "spanish": "Buenos días", "polish": "Dzień dobry", "sourcePage": null,
+              "needsReview": false, "origin": "manual", "edited": false, "version": 0, "audio": "missing", "sharedWith": [] }],
   "audio": { "pairs": 4, "needsReview": 0, "utterances": 4, "ready": 0, "missing": 4, "missingCharacters": 61,
              "pending": 0, "uncertain": 0, "failed": 0, "reusedPairs": 0, "mode": "azure",
              "synthesisAvailable": true, "generationAllowed": false, "pausedReason": null } }

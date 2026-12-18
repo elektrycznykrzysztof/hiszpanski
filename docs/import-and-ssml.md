@@ -39,6 +39,11 @@ collapsing (case and accents are significant). Then:
   exports) but the cards and history are shared, so it is never scheduled twice;
 - same Spanish with a different Polish translation → a separate valid pair (both answers are
   then accepted for that question).
+- removed from this lesson earlier („Usuń z lekcji”) → brought back with its progress and
+  recording.
+
+The same rules apply to „Dodaj słówko” in the lesson's „Słówka” section. The SSML export
+contains only the lesson's active items, in their order, with the user's corrections.
 
 ### Workflow
 

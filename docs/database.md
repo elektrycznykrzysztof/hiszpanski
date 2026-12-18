@@ -19,7 +19,7 @@ Settings (singleton) · PushSubscription · Counter
 | `counters` | `lesson_number` counter, incremented with `UPDATE … RETURNING` | PK `name` |
 | `lessons` | number (stable, from the counter), optional title, `source_id` + `source_unit` + `source_part` for course lessons (max 25 pairs each) | `number` unique; unique (`source_id`, `source_unit`, `source_part`) |
 | `vocabulary_entries` | one Spanish–Polish pair, original spelling + normalised keys, `speech_text` (normalised text read aloud), `needs_review`, `audio_asset_id` | unique (`spanish_key`, `polish_key`); index `polish_key` |
-| `lesson_entries` | pair ↔ lesson link with the lesson's order and `source_page` (printed page) | PK (`lesson_id`, `entry_id`); unique (`lesson_id`, `position`) |
+| `lesson_entries` | a lesson's word-list item: stable `id`, link to the pair, order, `source_page`, `source_key` (`unit\|spanish\|polish` of the book item it came from), `origin` (`SOURCE`/`MANUAL`), `status` (`ACTIVE`/`REMOVED`), `edited`, `version` (optimistic locking), `last_request_id` (idempotent saves) | PK `id`; unique (`lesson_id`, `entry_id`), (`lesson_id`, `position`), (`lesson_id`, `source_key`) |
 | `cards` | one per pair and direction (`ES_PL`, `PL_ES`) | unique (`entry_id`, `direction`) |
 | `review_states` | SM-2 state per card: `introduced_at`, `repetitions`, `interval_days`, `ease_factor`, `due_day` (DATE), `last_reviewed_at`, `error_count`, `attempt_count` | PK `card_id`; index `due_day`, `introduced_at` |
 | `review_events` | every graded answer (history), with before/after SM-2 values | unique `session_item_id`; index (`card_id`, `answered_at`) |
@@ -34,6 +34,19 @@ an entry still linked to a lesson is restricted.
 
 Timestamps are `timestamptz` (stored in UTC). `due_day`, `next_due_day` and `last_sent_day` are
 `DATE` values meaning a calendar day in the user's time zone.
+
+### Word-list items
+
+Removing a word from a lesson („Usuń z lekcji”) only sets the item to `REMOVED`; the pair, its
+cards, schedule, history and MP3 stay. Lists, learning, corrections, SSML and audio counts use
+`ACTIVE` items only. A pair with no `ACTIVE` item in any lesson is paused: it is left out of
+reviews, practice, due counts and reminders until it is added or restored. A removed book item
+keeps its `source_key`, which is how a re-import knows not to bring it back.
+
+Editing a word changes only that lesson's item (`edited = true`, `version + 1`). If the pair is
+used only there, the pair is corrected in place; if other lessons use it, the item is pointed
+at a new (or existing) pair and the other lessons keep the original. A new pair copies the
+schedule of both directions; an existing pair keeps its own. History rows are never moved.
 
 ## Migrations
 

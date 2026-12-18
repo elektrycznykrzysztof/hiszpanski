@@ -56,4 +56,16 @@ refreshed, a changed Polish translation updates the existing pair in place (keep
 learning history and recording), a changed speech text only drops that pair's recording
 link. Existing user lessons, results and sessions are untouched; nothing is sent to Azure.
 
+The user's changes survive a re-import. Each book item is identified in its unit by a
+stable source key (`unit|spanish|polish` of the book text):
+
+- an item the user edited keeps the correction; the book version is not added next to it,
+  only its page reference is refreshed;
+- an item the user removed stays removed (the removal is stored per lesson);
+- words added by hand („Dodane ręcznie”) stay, after the book items;
+- a hand-added word that matches a book item is adopted as that item, not duplicated.
+
+The course page shows, per lesson, how many items come from the book and how many of them
+were removed or corrected, and how many words were added by hand.
+
 Recordings: see [audio.md](audio.md).
