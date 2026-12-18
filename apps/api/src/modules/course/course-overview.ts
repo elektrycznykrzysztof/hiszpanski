@@ -13,10 +13,42 @@ export async function courseLessonIds(db: Db, course: CourseDefinition): Promise
   return (await courseLessons(db, course)).map((l) => l.id)
 }
 
+interface Coverage {
+  sourceItems: number
+  removedSourceItems: number
+  editedItems: number
+  manualItems: number
+}
+
+function emptyCoverage(): Coverage {
+  return { sourceItems: 0, removedSourceItems: 0, editedItems: 0, manualItems: 0 }
+}
+
+/** Book material of each lesson versus the user's active word list. */
+async function lessonCoverage(db: Db, lessonIds: number[]): Promise<Map<number, Coverage>> {
+  const rows = await db.lessonEntry.groupBy({
+    by: ['lessonId', 'origin', 'status', 'edited'],
+    where: { lessonId: { in: lessonIds } },
+    _count: { _all: true },
+  })
+  const result = new Map<number, Coverage>()
+  for (const row of rows) {
+    const c = result.get(row.lessonId) ?? emptyCoverage()
+    const n = row._count._all
+    if (row.origin === 'SOURCE') c.sourceItems += n
+    if (row.origin === 'SOURCE' && row.status === 'REMOVED') c.removedSourceItems += n
+    if (row.origin === 'MANUAL' && row.status === 'ACTIVE') c.manualItems += n
+    if (row.edited && row.status === 'ACTIVE') c.editedItems += n
+    result.set(row.lessonId, c)
+  }
+  return result
+}
+
 /** Per-lesson and course-wide summary shown before the user approves any synthesis. */
 export async function courseOverview(ctx: AppContext, course: CourseDefinition): Promise<CourseOverview> {
   const lessons = await courseLessons(ctx.db, course)
   const { perLesson, total } = await ctx.audio.stats(lessons.map((l) => l.id))
+  const coverage = await lessonCoverage(ctx.db, lessons.map((l) => l.id))
   return {
     sourceId: course.sourceId,
     title: course.title,
@@ -26,13 +58,14 @@ export async function courseOverview(ctx: AppContext, course: CourseDefinition):
       const parts = lessons.filter((l) => l.sourceUnit === unit.unit)
       if (parts.length === 0) {
         const displayName = formatLessonName(0, unit.title, { id: course.sourceId, unit: unit.unit, part: null })
-        return [{ ...emptyStats(), unit: unit.unit, part: 1, parts: 1, title: unit.title, lessonNumber: null, displayName }]
+        return [{ ...emptyStats(), ...emptyCoverage(), unit: unit.unit, part: 1, parts: 1, title: unit.title, lessonNumber: null, displayName }]
       }
       return parts.map((lesson) => {
         const source = { id: course.sourceId, unit: unit.unit, part: lesson.sourcePart }
         const stats: AudioStats = perLesson.get(lesson.id) ?? emptyStats()
         return {
           ...stats,
+          ...(coverage.get(lesson.id) ?? emptyCoverage()),
           unit: unit.unit,
           part: lesson.sourcePart ?? 1,
           parts: parts.length,

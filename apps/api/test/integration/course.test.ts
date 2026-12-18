@@ -104,5 +104,9 @@ async function importCourseWithoutSplit(course: CourseDefinition, items: CourseI
   const entries = await app.db.vocabularyEntry.findMany({ select: { id: true } })
   await app.db.lesson.deleteMany({ where: { sourceId: 'scratch' } })
   await app.db.lessonEntry.createMany({ data: entries.map((e, i) => ({ lessonId: lesson.id, entryId: e.id, position: i + 1 })) })
+  // The backfill of migration 20261218080000_lesson_items: old book links become source items.
+  await app.db.$executeRawUnsafe(`
+    UPDATE lesson_entries le SET origin = 'SOURCE', source_key = l.source_unit || '|' || v.spanish_key || '|' || v.polish_key
+    FROM lessons l, vocabulary_entries v WHERE l.id = le.lesson_id AND v.id = le.entry_id AND l.source_id IS NOT NULL`)
   return entries.length
 }

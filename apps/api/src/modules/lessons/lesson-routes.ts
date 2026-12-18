@@ -3,6 +3,7 @@ import { Elysia, t } from 'elysia'
 import type { AppContext } from '../../app-context'
 import { parseId } from '../../platform/http'
 import { isCourseLesson } from '../audio/audio-routes'
+import { withAudio } from './lesson-item-routes'
 import { findLesson, insertLesson, lessonCounts, listLessonPairs, listLessonSummaries, toSummary } from './lesson-repository'
 
 export function lessonRoutes(ctx: AppContext) {
@@ -23,7 +24,7 @@ export function lessonRoutes(ctx: AppContext) {
       const pairs = await listLessonPairs(ctx.db, lesson.id)
       return {
         ...toSummary(lesson, await lessonCounts(ctx.db, lesson.id)),
-        pairs,
+        pairs: await withAudio(ctx, pairs),
         audio: await ctx.audio.lessonStatus(lesson.id, isCourseLesson(lesson)),
       }
     })
