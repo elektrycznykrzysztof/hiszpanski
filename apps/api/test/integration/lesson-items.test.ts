@@ -229,7 +229,7 @@ describe('automatic recordings of typed words', () => {
     expect(app.azure.calls).toHaveLength(1)
   })
 
-  test('without a key the word is saved unrecorded; with a key the button records it, but not TXT pairs', async () => {
+  test('without a key the word is saved unrecorded; with a key the button records it together with TXT pairs', async () => {
     const noKey = await createTestApp({ env: { AZURE_SPEECH_REGION: 'westeurope' } })
     const mine = await createLesson(app, 'Moja')
     const saved = await noKey.request('POST', `/api/lessons/${mine}/items`, { spanish: 'el gato', polish: 'kot', requestId: rid() })
@@ -238,12 +238,12 @@ describe('automatic recordings of typed words', () => {
     await importText(app, mine, 'el pez - ryba')
     const before = await lesson(mine)
     expect(byText(before, 'el gato').audio).toBe('missing')
-    expect(before.audio).toMatchObject({ missing: 2, generationAllowed: true, generation: { pairs: 1, missing: 1 } })
+    expect(before.audio).toMatchObject({ missing: 2, pending: 0 })
     await generate(mine)
-    expect(app.azure.calls).toHaveLength(1)
+    expect(app.azure.calls).toHaveLength(2)
     const after = await lesson(mine)
     expect(byText(after, 'el gato').audio).toBe('ready')
-    expect(byText(after, 'el pez').audio).toBe('missing')
+    expect(byText(after, 'el pez').audio).toBe('ready')
   })
 
   test('a changed Spanish text of an own word is recorded; the waiting old text is dropped', async () => {
@@ -267,7 +267,7 @@ describe('automatic recordings of typed words', () => {
     expect((await add(mine, 'el perro', 'pies')).status).toBe(201)
     await app.worker?.drain()
     expect(app.azure.calls).toHaveLength(1)
-    expect((await lesson(mine)).audio).toMatchObject({ pending: 2, generation: { pending: 2 } })
+    expect((await lesson(mine)).audio).toMatchObject({ pending: 2 })
     expect((await lesson(mine)).audio.pausedReason).not.toBeNull()
     await generate(mine)
     expect((await lesson(mine)).audio).toMatchObject({ ready: 2, pausedReason: null })

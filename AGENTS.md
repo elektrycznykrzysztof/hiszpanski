@@ -45,7 +45,7 @@ docs/                            documentation (keep in sync with behaviour)
 - Inject the clock and randomness; never read the system date inside scheduling logic.
 - Share in `packages/shared` only what both apps really use.
 - Never expose `AZURE_SPEECH_KEY` (not in Vite env, logs, responses, images, the database or the repo).
-- Azure is called only from the audio worker, only for approved course jobs and for
+- Azure is called only from the audio worker, only for jobs approved with „Wygeneruj brakujące nagrania” and for
   words the user typed in „Słówka” (saving such a word is the approval). Imports,
   previews, playback, SSML export, reports and tests must never synthesise. Never resend an
   `UNCERTAIN` job without the user's explicit consent; never replace a `READY` recording.

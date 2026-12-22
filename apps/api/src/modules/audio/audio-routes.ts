@@ -1,10 +1,10 @@
-import { AULA_SOURCE_ID, type GenerateAudioResult, type LessonAudioStatus } from '@hiszpanski/shared'
+import type { GenerateAudioResult, LessonAudioStatus } from '@hiszpanski/shared'
 import { Elysia, t } from 'elysia'
 import type { AppContext } from '../../app-context'
 import { HttpError, notFound } from '../../platform/http-errors'
 import { parseId } from '../../platform/http'
-import { findLesson, type LessonRow } from '../lessons/lesson-repository'
-import type { AudioService, RecordingScope } from './audio-service'
+import { findLesson } from '../lessons/lesson-repository'
+import type { AudioService } from './audio-service'
 
 const RANGE = /^bytes=(\d*)-(\d*)$/
 
@@ -38,14 +38,6 @@ export function audioResponse(bytes: Uint8Array, rangeHeader: string | null, eta
   })
 }
 
-export function isCourseLesson(lesson: Pick<LessonRow, 'sourceId'>): boolean {
-  return lesson.sourceId === AULA_SOURCE_ID
-}
-
-export function recordingScope(lesson: Pick<LessonRow, 'sourceId'>): RecordingScope {
-  return isCourseLesson(lesson) ? 'all' : 'typed'
-}
-
 export function requireSynthesis(audio: AudioService): void {
   if (!audio.synthesisEnabled) {
     throw new HttpError(409, 'audio_unavailable', 'Synteza Azure jest wyłączona: brakuje AZURE_SPEECH_KEY lub AZURE_SPEECH_REGION')
@@ -58,14 +50,6 @@ export function requireConsent(given: boolean, message: string): void {
 
 export const COST_CONSENT = 'Potwierdź koszt syntezy przed wygenerowaniem nagrań'
 export const REPEAT_COST_CONSENT = 'Potwierdź, że Azure może naliczyć koszt tych tekstów ponownie'
-
-async function lessonForSynthesis(ctx: AppContext, number: string): Promise<LessonRow> {
-  const lesson = await findLesson(ctx.db, parseId(number, 'numer lekcji'))
-  if (!(await ctx.audio.lessonStatus(lesson.id, recordingScope(lesson))).generationAllowed) {
-    throw new HttpError(409, 'audio_unavailable', 'Nagrania Azure powstają tylko dla kursu Aula 0–9 i słówek dodanych ręcznie')
-  }
-  return lesson
-}
 
 export function audioRoutes(ctx: AppContext) {
   return new Elysia()
@@ -81,15 +65,15 @@ export function audioRoutes(ctx: AppContext) {
     })
     .get('/lessons/:number/audio', async ({ params }): Promise<LessonAudioStatus> => {
       const lesson = await findLesson(ctx.db, parseId(params.number, 'numer lekcji'))
-      return ctx.audio.lessonStatus(lesson.id, recordingScope(lesson))
+      return ctx.audio.lessonStatus(lesson.id)
     })
     .post(
       '/lessons/:number/audio/generate',
       async ({ params, body }): Promise<GenerateAudioResult> => {
         requireConsent(body.confirmCost, COST_CONSENT)
         requireSynthesis(ctx.audio)
-        const lesson = await lessonForSynthesis(ctx, params.number)
-        return ctx.audio.generateMissing([lesson.id], recordingScope(lesson))
+        const lesson = await findLesson(ctx.db, parseId(params.number, 'numer lekcji'))
+        return ctx.audio.generateMissing([lesson.id])
       },
       { body: t.Object({ confirmCost: t.Boolean() }) },
     )
@@ -98,8 +82,8 @@ export function audioRoutes(ctx: AppContext) {
       async ({ params, body }): Promise<GenerateAudioResult> => {
         requireConsent(body.acceptRepeatCost, REPEAT_COST_CONSENT)
         requireSynthesis(ctx.audio)
-        const lesson = await lessonForSynthesis(ctx, params.number)
-        return ctx.audio.retryUncertain([lesson.id], recordingScope(lesson))
+        const lesson = await findLesson(ctx.db, parseId(params.number, 'numer lekcji'))
+        return ctx.audio.retryUncertain([lesson.id])
       },
       { body: t.Object({ acceptRepeatCost: t.Boolean() }) },
     )

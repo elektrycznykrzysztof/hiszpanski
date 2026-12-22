@@ -50,7 +50,6 @@ describe('Aula course import', () => {
     const aula3 = lessons.find((l) => l.source?.unit === 3 && l.source.part === 2) as LessonSummary
     const detail = await app.json<LessonDetail>('GET', `/api/lessons/${aula3.number}`)
     expect(detail.pairs.every((p) => p.sourcePage !== null && p.sourcePage >= 42 && p.sourcePage <= 55)).toBe(true)
-    expect(detail.audio.generationAllowed).toBe(true)
     expect(app.azure.calls).toHaveLength(0)
   })
 
