@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { LessonDetail } from '@hiszpanski/shared'
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { api } from '../../api/endpoints'
 import ErrorMessage from '../../components/ErrorMessage.vue'
@@ -13,6 +13,11 @@ const router = useRouter()
 const lesson = ref<LessonDetail | null>(null)
 const error = ref<string | null>(null)
 const starting = ref(false)
+const POLL_MS = 3000
+const MAX_POLL_MS = 30_000
+let pollTimer: number | undefined
+let pollDelay = POLL_MS
+let unmounted = false
 
 async function load(): Promise<void> {
   error.value = null
@@ -21,6 +26,25 @@ async function load(): Promise<void> {
   } catch (e) {
     error.value = (e as Error).message
   }
+  pollDelay = POLL_MS
+  schedulePoll()
+}
+
+/** While a recording is being made, refreshes its state, less and less often. */
+function schedulePoll(): void {
+  window.clearTimeout(pollTimer)
+  const audio = lesson.value?.audio
+  if (unmounted || !audio?.pending || !audio.synthesisAvailable || audio.pausedReason) return
+  pollTimer = window.setTimeout(poll, pollDelay)
+  pollDelay = Math.min(pollDelay * 1.5, MAX_POLL_MS)
+}
+
+async function poll(): Promise<void> {
+  const before = lesson.value
+  const fresh = await api.lesson(props.number).catch(() => null)
+  if (lesson.value !== before) return // reloaded meanwhile (or another lesson): that load polls on
+  if (fresh) lesson.value = fresh
+  schedulePoll()
 }
 
 async function learn(): Promise<void> {
@@ -38,6 +62,10 @@ async function learn(): Promise<void> {
 
 onMounted(load)
 watch(() => props.number, load)
+onBeforeUnmount(() => {
+  unmounted = true
+  window.clearTimeout(pollTimer)
+})
 </script>
 
 <template>

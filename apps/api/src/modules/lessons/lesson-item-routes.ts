@@ -15,7 +15,7 @@ export async function withAudio(ctx: AppContext, pairs: StoredLessonPair[]): Pro
 
 /** Słówka: add, edit, remove and restore items of one lesson. */
 export function lessonItemRoutes(ctx: AppContext) {
-  const deps = { db: ctx.db, clock: ctx.clock, random: ctx.random }
+  const deps = { db: ctx.db, clock: ctx.clock, random: ctx.random, recordings: ctx.audio }
   const lessonId = async (number: string) => (await findLesson(ctx.db, parseId(number, 'numer lekcji'))).id
   const result = async (change: ItemChange): Promise<LessonItemResult> => ({
     item: (await withAudio(ctx, [change.item]))[0] as LessonPair,

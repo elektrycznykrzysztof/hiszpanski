@@ -85,7 +85,7 @@ onBeforeUnmount(() => timer !== null && window.clearTimeout(timer))
         Brak AZURE_SPEECH_KEY lub AZURE_SPEECH_REGION na serwerze: nowe nagrania nie powstaną.
       </p>
       <template v-if="canGenerate">
-        <GenerateAudioButton :stats="course.total" scope="cały kurs" :voice="course.voice" :generate="api.generateCourseAudio" @done="queued" />
+        <GenerateAudioButton :stats="course.total" scope="cały kurs" :voice="course.voice" :paused="course.pausedReason !== null" :generate="api.generateCourseAudio" @done="queued" />
         <RetryUncertainButton :count="course.total.uncertain" :retry="api.retryCourseUncertain" @done="queued" />
       </template>
       <p v-if="info" class="hint" role="status">{{ info }}</p>

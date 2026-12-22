@@ -51,7 +51,7 @@ contains only the lesson's active items, in their order, with the user's correct
 2. Preview (`POST /api/lessons/:n/import/preview`, read-only): two columns, counts of valid,
    invalid and duplicate lines, error line number + content + reason, and how many new
    texts already have a recording. Importing never sends anything to Azure; recordings are
-   generated only for course lessons (see [audio.md](audio.md)).
+   generated only for course lessons and words typed by hand (see [audio.md](audio.md)).
 3. Fix erroneous lines in place or tick „Pomiń ten wiersz”. Saving is disabled until every
    error is fixed or explicitly skipped. „Anuluj” changes nothing.
 4. „Zatwierdź import” (`POST /api/lessons/:n/import`) — the server validates every pair
