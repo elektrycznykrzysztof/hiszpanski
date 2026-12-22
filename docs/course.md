@@ -65,6 +65,9 @@ stable source key (`unit|spanish|polish` of the book text):
 - words added by hand („Dodane ręcznie”) stay, after the book items;
 - a hand-added word that matches a book item is adopted as that item, not duplicated.
 
+Deleting a course lesson or clearing the word database in the settings also deletes these
+changes; the next import brings back the original book items.
+
 The course page shows, per lesson, how many items come from the book and how many of them
 were removed or corrected, and how many words were added by hand.
 

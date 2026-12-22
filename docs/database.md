@@ -48,6 +48,17 @@ used only there, the pair is corrected in place; if other lessons use it, the it
 at a new (or existing) pair and the other lessons keep the original. A new pair copies the
 schedule of both directions; an existing pair keeps its own. History rows are never moved.
 
+### Bulk removal
+
+| Action in settings | Removed | Kept |
+| --- | --- | --- |
+| „Wyczyść postępy nauki” | sessions, answers; every card back to "new" | lessons, words, recordings |
+| „Wyczyść bazę słówek” | all pairs, lesson items (with edits and removals), cards, sessions, answers | lessons (empty), recordings |
+| „Usuń zaznaczone lekcje” | the lessons, their learning sessions, pairs no other lesson contains (with progress) | shared pairs with progress and history, recordings |
+
+Queued (`PENDING`) recordings whose text no word uses any more are cancelled, so deleted words
+are never synthesised. Finished recordings are linked again when the same text returns.
+
 ## Migrations
 
 - Versioned SQL in `prisma/migrations/<timestamp>_<name>/migration.sql`. The initial migration
@@ -67,6 +78,7 @@ schedule of both directions; an existing pair keeps its own. History rows are ne
 | Check / override / grade | One transaction per request with `SELECT … FOR UPDATE` on the session. The request must target the current item and carry the current `version`; otherwise `409` with the fresh state. A repeated grade of an already graded item returns the state unchanged. `review_events.session_item_id` is unique. The grade, SM-2 update, correction re-queue, stage advance, next question and version bump are committed together. |
 | Course import | One transaction under `pg_advisory_xact_lock(hashtext(source_id))`; lessons found by (`source_id`, `source_unit`, `source_part`), so repeated or parallel imports never create copies. |
 | Audio jobs | One row per recording key (`ON CONFLICT DO NOTHING`); claimed with `UPDATE … WHERE id = (SELECT … FOR UPDATE SKIP LOCKED)` and a 2-minute lock. `request_sent_at` is set before the request; an expired lock becomes `PENDING` (not sent) or `UNCERTAIN` (sent). Bytes + `READY` + entry links are written in one transaction. |
+| Bulk removal | One transaction that first takes the locks of every other writer (settings row, course advisory lock, lesson and session rows), so it never interleaves with grading, imports or edits. |
 | Push reminders | `UPDATE push_subscriptions SET last_sent_day = today WHERE last_sent_day IS DISTINCT FROM today` claims the day before sending, so one device gets at most one reminder per day. |
 
 ## Backup

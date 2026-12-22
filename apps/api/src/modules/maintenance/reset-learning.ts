@@ -1,4 +1,5 @@
 import type { Db, Tx } from '../../platform/db'
+import { resetProgress } from './clear-data'
 
 export interface ResetLearningSummary {
   ownLessons: number
@@ -33,23 +34,10 @@ export async function resetLearning(db: Db): Promise<ResetLearningSummary> {
   return db.$transaction(
     async (tx) => {
       const summary = await summarize(tx)
-      await tx.reviewEvent.deleteMany({})
-      await tx.studySession.deleteMany({}) // session items cascade
+      await resetProgress(tx)
       await tx.lesson.deleteMany({ where: { sourceId: null } }) // their lesson links cascade
       // Pairs no longer in any lesson (cards and states cascade); recordings stay for reuse.
       await tx.vocabularyEntry.deleteMany({ where: { lessons: { none: {} } } })
-      await tx.reviewState.updateMany({
-        data: {
-          introducedAt: null,
-          repetitions: 0,
-          intervalDays: 0,
-          easeFactor: 2.5,
-          dueDay: null,
-          lastReviewedAt: null,
-          errorCount: 0,
-          attemptCount: 0,
-        },
-      })
       return summary
     },
     { timeout: 60_000 },

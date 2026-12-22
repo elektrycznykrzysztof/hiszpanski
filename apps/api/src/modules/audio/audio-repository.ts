@@ -58,6 +58,17 @@ export async function enqueueRecordings(db: Db | Tx, planned: PlannedRecording[]
 }
 
 /**
+ * Drops queued jobs whose text no longer belongs to any word, so nothing is synthesised (and
+ * billed) for deleted words. Finished, running and uncertain recordings are kept.
+ */
+export async function cancelUnusedJobs(tx: Tx): Promise<number> {
+  return tx.$executeRaw`
+    DELETE FROM pronunciation_assets a
+    WHERE a.status = 'PENDING'
+      AND NOT EXISTS (SELECT 1 FROM vocabulary_entries v WHERE v.speech_text = a.text)`
+}
+
+/**
  * After a crash a job may stay PROCESSING with an expired lock. If the request was never sent
  * it simply goes back to the queue; if it was sent, Azure may already have billed it, so it is
  * marked UNCERTAIN ("do sprawdzenia") and waits for an explicit decision of the user.

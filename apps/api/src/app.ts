@@ -6,6 +6,7 @@ import { healthRoutes } from './modules/health/health-routes'
 import { importRoutes } from './modules/import/import-routes'
 import { lessonItemRoutes } from './modules/lessons/lesson-item-routes'
 import { lessonRoutes } from './modules/lessons/lesson-routes'
+import { maintenanceRoutes } from './modules/maintenance/maintenance-routes'
 import { reminderRoutes } from './modules/reminders/reminder-routes'
 import { sessionRoutes } from './modules/sessions/session-routes'
 import { ssmlRoutes } from './modules/ssml/ssml-routes'
@@ -25,6 +26,7 @@ function api(ctx: AppContext) {
     .use(courseRoutes(ctx))
     .use(sessionRoutes(ctx))
     .use(reminderRoutes(ctx))
+    .use(maintenanceRoutes(ctx))
 }
 
 export function createApp(ctx: AppContext) {

@@ -3,6 +3,9 @@ import type {
   AudioConfig,
   CheckRequest,
   DashboardStats,
+  DataSummary,
+  DeleteLessonsRequest,
+  DeleteLessonsResult,
   CourseImportResult,
   CourseOverview,
   GenerateAudioResult,
@@ -59,6 +62,11 @@ export const api = {
   reminders: () => client.get<ReminderSettings>('/reminders'),
   saveReminders: (body: UpdateReminderSettings) => client.put<ReminderSettings>('/reminders', body),
   subscribePush: (body: PushSubscriptionInput) => client.post<ReminderSettings>('/reminders/push', body),
+  dataSummary: () => client.get<DataSummary>('/data'),
+  clearProgress: () => client.delete<DataSummary>('/data/progress', { confirm: true }),
+  clearWords: () => client.delete<DataSummary>('/data/words', { confirm: true }),
+  deleteLessons: (numbers: number[]) =>
+    client.delete<DeleteLessonsResult>('/data/lessons', { confirm: true, numbers } satisfies DeleteLessonsRequest),
   unsubscribePush: (endpoint: string) => client.delete<ReminderSettings>('/reminders/push', { endpoint }),
 }
 
