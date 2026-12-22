@@ -67,15 +67,14 @@ worker records it in the background and the lesson page refreshes its state.
 
 ## Generation („Wygeneruj brakujące nagrania”)
 
-Available on the course page (whole course, all 44 lessons in one approval) and on each course
-lesson page. The confirmation panel shows the summary: missing unique texts, characters to
+Available on the course page (whole course, all 44 lessons in one approval) and on each
+lesson page, also of the user's own lessons. The confirmation panel shows the summary: missing unique texts, characters to
 send, pairs that reuse an existing recording, items marked for review (skipped), voice and
 format. Only after „Tak, wygeneruj” the API (`confirmCost: true`) queues the work; the rest
 runs in the background, with no per-word questions.
 
-In the user's own lessons the button covers only words saved with the „Słówka” form
-(`lesson_entries.last_request_id` is set). Pairs imported from TXT are never synthesised (a
-lesson with nothing else answers `409`); they still reuse recordings of the same text for free.
+The button works the same in the user's own lessons, including pairs imported from TXT. The
+import itself never synthesises; its pairs wait for this approval.
 
 What is sent to Azure: the verified Spanish utterance only, in an escaped SSML
 `<speak xml:lang="es-ES"><voice><prosody rate="1.0">…</prosody></voice></speak>`. Never the

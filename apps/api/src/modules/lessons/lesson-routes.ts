@@ -2,7 +2,6 @@ import { LESSON_TITLE_MAX_LENGTH, type LessonDetail } from '@hiszpanski/shared'
 import { Elysia, t } from 'elysia'
 import type { AppContext } from '../../app-context'
 import { parseId } from '../../platform/http'
-import { recordingScope } from '../audio/audio-routes'
 import { withAudio } from './lesson-item-routes'
 import { findLesson, insertLesson, lessonCounts, listLessonPairs, listLessonSummaries, toSummary } from './lesson-repository'
 
@@ -25,7 +24,7 @@ export function lessonRoutes(ctx: AppContext) {
       return {
         ...toSummary(lesson, await lessonCounts(ctx.db, lesson.id)),
         pairs: await withAudio(ctx, pairs),
-        audio: await ctx.audio.lessonStatus(lesson.id, recordingScope(lesson)),
+        audio: await ctx.audio.lessonStatus(lesson.id),
       }
     })
 }

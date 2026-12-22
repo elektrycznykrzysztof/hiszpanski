@@ -12,7 +12,7 @@ Base path `/api`, JSON unless stated. Types are defined in
 | 400 | `validation` | malformed body/params, invalid reminder time or time zone |
 | 404 | `not_found`, `audio_unavailable` | unknown lesson/session/item; recording not ready (client falls back to the browser voice) |
 | 409 | `conflict` | stale session `version` or not the current card — `details` holds the current `SessionState` |
-| 409 | `audio_unavailable` | generation while Azure synthesis is off, or for an own lesson without typed words |
+| 409 | `audio_unavailable` | generation while Azure synthesis is off |
 | 413 | `payload_too_large` | file > 256 KB or > 2000 pairs |
 | 422 | `invalid_encoding` | file is not UTF-8 |
 | 422 | `import_invalid` | commit contains invalid pairs — `details: [{ lineNumber, reason }]` |
@@ -64,7 +64,7 @@ second change. An item of another lesson is `404`. None of these calls contacts 
               "needsReview": false, "origin": "manual", "edited": false, "version": 0, "audio": "missing", "sharedWith": [] }],
   "audio": { "pairs": 4, "needsReview": 0, "utterances": 4, "ready": 0, "missing": 4, "missingCharacters": 61,
              "pending": 0, "uncertain": 0, "failed": 0, "reusedPairs": 0, "mode": "azure",
-             "synthesisAvailable": true, "generationAllowed": false, "generation": { "pairs": 0, "…": "same counters, only texts the button covers" }, "pausedReason": null } }
+             "synthesisAvailable": true, "pausedReason": null } }
 ```
 
 ## Import
@@ -103,7 +103,7 @@ Imports never contact Azure.
 | GET | `/audio/config` | `{ "mode": "azure", "synthesisAvailable": true, "browserFallback": true, "slowPlaybackRate": 0.85 }` |
 | GET | `/audio/entries/:entryId` | stored MP3: `200`/`206 audio/mpeg` (Range, ETag) or `404 audio_unavailable` with `details.state` = `missing`\|`pending`\|`uncertain`\|`failed`\|`review`. Never synthesises. |
 | GET | `/lessons/:number/audio` | `LessonAudioStatus` (stats as above) |
-| POST | `/lessons/:number/audio/generate` | body `{ "confirmCost": true }` → `{ "queued": 53, "reused": 0 }`; course lessons, or typed words of an own lesson (`409` otherwise or without a key, `400` without consent) |
+| POST | `/lessons/:number/audio/generate` | body `{ "confirmCost": true }` → `{ "queued": 53, "reused": 0 }`; any lesson (`409` without a key, `400` without consent) |
 | POST | `/lessons/:number/audio/retry-uncertain` | body `{ "acceptRepeatCost": true }` → `{ "queued": 1, "reused": 0 }` |
 
 ## Course (Aula Internacional Plus 1, units 0–9)

@@ -39,10 +39,6 @@ export interface AudioStats {
 export interface LessonAudioStatus extends AudioStats {
   mode: AudioMode
   synthesisAvailable: boolean
-  /** Course lessons, and own lessons with words typed by the user; TXT imports are never sent to Azure. */
-  generationAllowed: boolean
-  /** Summary of only those texts that „Wygeneruj brakujące nagrania” covers in this lesson. */
-  generation: AudioStats
   /** Polish hint shown when the queue is paused (e.g. rejected key). */
   pausedReason: string | null
 }

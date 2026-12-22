@@ -307,15 +307,14 @@ describe('playback, legacy files and isolation from Azure', () => {
     expect(await readdir(app.audioDir)).toContain(file.split('/').at(-1) as string)
   })
 
-  test("pairs imported from TXT are never sent to Azure; previews and SSML never synthesize", async () => {
+  test("TXT import, previews and SSML never synthesize; imported pairs are recorded only after approval", async () => {
     const app = await newApp()
     await resetDb(app.db)
     await createLesson(app)
     const preview = await app.json<ImportPreview>('POST', '/api/lessons/1/import/preview', utf8('Hola - Cześć'))
     expect(preview.audio).toEqual({ uniqueTexts: 1, readyRecordings: 0 })
     await importText(app, 1, 'Hola - Cześć\nAdiós - Do widzenia')
-    expect((await app.request('POST', '/api/lessons/1/audio/generate', CONFIRM)).status).toBe(409)
-    expect((await app.json<LessonDetail>('GET', '/api/lessons/1')).audio.generationAllowed).toBe(false)
+    expect((await app.request('POST', '/api/lessons/1/audio/generate', { confirmCost: false })).status).toBe(400)
     expect((await app.request('GET', '/api/lessons/1/ssml?profile=azure')).status).toBe(200)
     await app.worker?.drain()
     expect(app.azure.calls).toHaveLength(0)
@@ -327,6 +326,12 @@ describe('playback, legacy files and isolation from Azure', () => {
     const own = await app.db.vocabularyEntry.findFirstOrThrow({ where: { spanish: 'Hola', polish: 'Cześć' } })
     expect((await app.request('GET', `/api/audio/entries/${own.id}`)).status).toBe(200)
     expect(app.azure.calls).toHaveLength(5)
+
+    await importText(app, 1, 'el pez - ryba')
+    expect(await app.json('POST', '/api/lessons/1/audio/generate', CONFIRM)).toMatchObject({ queued: 1 })
+    await app.worker?.drain()
+    expect(app.azure.calls).toHaveLength(6)
+    expect((await app.json<LessonDetail>('GET', '/api/lessons/1')).audio).toMatchObject({ ready: 3, missing: 0 })
   })
 
   test('a database backup restored elsewhere plays every recording without Azure', async () => {
