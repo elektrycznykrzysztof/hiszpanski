@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { AudioStats, GenerateAudioResult } from '@hiszpanski/shared'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import ErrorMessage from '../../components/ErrorMessage.vue'
 
 /**
@@ -11,11 +11,15 @@ const props = defineProps<{
   stats: AudioStats
   scope: string
   voice?: string
+  /** The queue is paused (e.g. rejected key): waiting jobs need a new approval to resume. */
+  paused?: boolean
   generate: () => Promise<GenerateAudioResult>
 }>()
 const emit = defineEmits<{ done: [GenerateAudioResult] }>()
 const confirming = ref(false)
 const busy = ref(false)
+const missing = computed(() => props.stats.missing - props.stats.pending - props.stats.uncertain)
+const resumable = computed(() => (props.paused ? props.stats.pending : 0))
 const error = ref<string | null>(null)
 
 async function confirm(): Promise<void> {
@@ -39,7 +43,7 @@ async function confirm(): Promise<void> {
       v-if="!confirming"
       type="button"
       class="btn btn-secondary"
-      :disabled="stats.missing - stats.pending - stats.uncertain <= 0"
+      :disabled="missing + resumable <= 0"
       @click="confirming = true"
     >
       Wygeneruj brakujące nagrania
@@ -47,7 +51,8 @@ async function confirm(): Promise<void> {
     <div v-else class="alert alert-warning" role="alertdialog" aria-labelledby="cost-title">
       <p id="cost-title"><strong>Synteza w Azure Speech ({{ scope }}) może generować koszt.</strong></p>
       <ul>
-        <li>Brakujące nagrania: {{ stats.missing - stats.pending - stats.uncertain }} (unikalne teksty)</li>
+        <li>Brakujące nagrania: {{ missing }} (unikalne teksty)</li>
+        <li v-if="resumable">Wstrzymane nagrania do wznowienia: {{ resumable }}</li>
         <li>Znaki do wysłania: około {{ stats.missingCharacters }}</li>
         <li v-if="stats.reusedPairs">Pary korzystające z już istniejących nagrań: {{ stats.reusedPairs }} (bez kosztu)</li>
         <li v-if="stats.needsReview">Pozycje do weryfikacji, pomijane: {{ stats.needsReview }}</li>

@@ -23,6 +23,7 @@ kurs (Aula 0–9)”. Każdy rozdział jest podzielony na lekcje po najwyżej 25
 `docker compose up -d`, na stronie kursu sprawdź podsumowanie (liczba tekstów i znaków) i
 kliknij „Wygeneruj brakujące nagrania” → „Tak, wygeneruj”. Nagrania są zapisywane w bazie;
 jedna kopia bazy (`pg_dump`) obejmuje lekcje, postępy i nagrania. SSML: w lekcji „Pobierz SSML (.txt)”.
+Słówko dodane ręcznie („Dodaj słówko”), także we własnej lekcji, dostaje nagranie Azure automatycznie.
 Słówka w lekcji: sekcja „Słówka” → „Dodaj słówko”, „Edytuj”, „Usuń z lekcji” (z „Cofnij”); bez importu pliku,
 zmiany obejmują tylko tę lekcję, a ponowny import kursu ich nie cofa.
 Czyszczenie: „Ustawienia” → „Dane aplikacji” → osobno postępy nauki, baza słówek albo wybrane lekcje

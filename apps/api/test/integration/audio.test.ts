@@ -307,7 +307,7 @@ describe('playback, legacy files and isolation from Azure', () => {
     expect(await readdir(app.audioDir)).toContain(file.split('/').at(-1) as string)
   })
 
-  test("the user's own lessons are never sent to Azure; TXT import and SSML never synthesize", async () => {
+  test("pairs imported from TXT are never sent to Azure; previews and SSML never synthesize", async () => {
     const app = await newApp()
     await resetDb(app.db)
     await createLesson(app)

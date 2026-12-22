@@ -2,7 +2,7 @@ import type { AudioStats, GenerateAudioResult, LessonAudioStatus, RecordingState
 import type { AssetStatus } from '../../generated/prisma/enums'
 import type { TtsConfig } from '../../config'
 import type { Clock } from '../../platform/clock'
-import type { Db } from '../../platform/db'
+import type { Db, Tx } from '../../platform/db'
 import { enqueueRecordings, linkReadyRecordings, queuePausedReason, resumeQueue, type PlannedRecording } from './audio-repository'
 import { computeStats, type UtteranceRow } from './audio-stats'
 import { importLegacyRecordings } from './legacy-audio'
@@ -15,6 +15,12 @@ export interface AudioServiceDeps {
   /** Wakes the worker after the user approved generation. */
   onJobsQueued: () => void
 }
+
+/**
+ * Which items of a lesson may be sent to Azure: every one (course lessons) or only words the
+ * user typed in the „Słówka” form (own lessons; TXT imports are never synthesised).
+ */
+export type RecordingScope = 'all' | 'typed'
 
 interface LinkRow {
   lesson_id: number
@@ -52,20 +58,25 @@ export class AudioService {
   }
 
   /** Pre-synthesis summary for each lesson and for all of them together (shared texts once). */
-  async stats(lessonIds: number[]): Promise<{ perLesson: Map<number, AudioStats>; total: AudioStats }> {
-    const rows = await this.utteranceRows(lessonIds)
+  async stats(
+    lessonIds: number[],
+    scope: RecordingScope = 'all',
+  ): Promise<{ perLesson: Map<number, AudioStats>; total: AudioStats }> {
+    const rows = await this.utteranceRows(lessonIds, scope)
     const perLesson = new Map<number, AudioStats>()
     for (const id of lessonIds) perLesson.set(id, computeStats(rows.filter((r) => r.lessonId === id)))
     return { perLesson, total: computeStats(rows) }
   }
 
-  async lessonStatus(lessonId: number, generationAllowed: boolean): Promise<LessonAudioStatus> {
-    const { perLesson } = await this.stats([lessonId])
+  async lessonStatus(lessonId: number, scope: RecordingScope): Promise<LessonAudioStatus> {
+    const { total } = await this.stats([lessonId])
+    const generation = scope === 'all' ? total : (await this.stats([lessonId], scope)).total
     return {
-      ...(perLesson.get(lessonId) as AudioStats),
+      ...total,
+      generation,
       mode: this.deps.tts.provider,
       synthesisAvailable: this.synthesisEnabled,
-      generationAllowed,
+      generationAllowed: scope === 'all' || generation.pairs > 0,
       pausedReason: await this.pausedReason(),
     }
   }
@@ -83,15 +94,35 @@ export class AudioService {
   }
 
   /**
+   * Queues the recording of a word the user has just typed, inside the transaction that saves
+   * it. Saving the word is the approval. An existing recording or job in any state is left
+   * alone, a paused queue stays paused, and without an Azure key nothing is queued.
+   */
+  async queueTypedWord(tx: Tx, entryId: number): Promise<void> {
+    if (!this.synthesisEnabled) return
+    const entry = await tx.vocabularyEntry.findUniqueOrThrow({
+      where: { id: entryId },
+      select: { speechText: true, needsReview: true, audioAssetId: true },
+    })
+    if (entry.audioAssetId !== null || entry.needsReview) return
+    await enqueueRecordings(tx, this.plan([entry.speechText]), this.deps.clock.now())
+  }
+
+  /** Starts queued work right after the transaction that queued it was committed. */
+  wakeWorker(): void {
+    this.deps.onJobsQueued()
+  }
+
+  /**
    * The user approved the cost: reuse whatever already exists (database, old MP3 files), then
    * queue each missing text once. READY and in-progress recordings are never queued again;
    * UNCERTAIN ones need retryUncertain.
    */
-  async generateMissing(lessonIds: number[]): Promise<GenerateAudioResult> {
+  async generateMissing(lessonIds: number[], scope: RecordingScope = 'all'): Promise<GenerateAudioResult> {
     const { db, tts, clock } = this.deps
     await resumeQueue(db)
     const reused = (await importLegacyRecordings(db, tts, clock)) + (await linkReadyRecordings(db))
-    const planned = this.plan(await this.missingTexts(lessonIds))
+    const planned = this.plan(await this.missingTexts(lessonIds, scope))
     const keys = planned.map((p) => p.key)
     const now = clock.now()
     await db.pronunciationAsset.updateMany({
@@ -105,10 +136,10 @@ export class AudioService {
   }
 
   /** Explicit retry of "do sprawdzenia" recordings after the user accepted a possible repeat cost. */
-  async retryUncertain(lessonIds: number[]): Promise<GenerateAudioResult> {
+  async retryUncertain(lessonIds: number[], scope: RecordingScope = 'all'): Promise<GenerateAudioResult> {
     const { db, clock } = this.deps
     await resumeQueue(db)
-    const keys = this.plan(await this.missingTexts(lessonIds)).map((p) => p.key)
+    const keys = this.plan(await this.missingTexts(lessonIds, scope)).map((p) => p.key)
     const result = await db.pronunciationAsset.updateMany({
       where: { key: { in: keys }, status: 'UNCERTAIN' },
       data: { status: 'PENDING', attempts: 0, nextAttemptAt: clock.now(), lastError: null, requestSentAt: null },
@@ -161,23 +192,25 @@ export class AudioService {
     })
   }
 
-  private async missingTexts(lessonIds: number[]): Promise<string[]> {
-    const rows = await this.linkRows(lessonIds)
+  private async missingTexts(lessonIds: number[], scope: RecordingScope): Promise<string[]> {
+    const rows = await this.linkRows(lessonIds, scope)
     return rows.filter((r) => !r.needs_review && r.linked_status !== 'READY').map((r) => r.speech_text)
   }
 
-  private linkRows(lessonIds: number[]): Promise<LinkRow[]> {
+  private linkRows(lessonIds: number[], scope: RecordingScope): Promise<LinkRow[]> {
     if (lessonIds.length === 0) return Promise.resolve([])
     return this.deps.db.$queryRaw<LinkRow[]>`
       SELECT le.lesson_id, v.speech_text, v.needs_review, a.status AS linked_status
       FROM lesson_entries le
       JOIN vocabulary_entries v ON v.id = le.entry_id
       LEFT JOIN pronunciation_assets a ON a.id = v.audio_asset_id
-      WHERE le.lesson_id = ANY(${lessonIds}::int[]) AND le.status = 'ACTIVE'`
+      WHERE le.lesson_id = ANY(${lessonIds}::int[]) AND le.status = 'ACTIVE'
+        -- Only saves from the „Słówka” form carry a request id; file imports do not.
+        AND (${scope === 'all'}::boolean OR le.last_request_id IS NOT NULL)`
   }
 
-  private async utteranceRows(lessonIds: number[]): Promise<UtteranceRow[]> {
-    const rows = await this.linkRows(lessonIds)
+  private async utteranceRows(lessonIds: number[], scope: RecordingScope): Promise<UtteranceRow[]> {
+    const rows = await this.linkRows(lessonIds, scope)
     const unready = rows.filter((r) => !r.needs_review && r.linked_status !== 'READY')
     const planned = this.plan(unready.map((r) => r.speech_text))
     const jobs = await this.deps.db.pronunciationAsset.findMany({

@@ -1,13 +1,21 @@
 import type { AddLessonItemRequest, UpdateLessonItemRequest } from '@hiszpanski/shared'
 import { inTransaction, type Tx } from '../../platform/db'
 import { HttpError } from '../../platform/http-errors'
-import { linkReadyRecordings } from '../audio/audio-repository'
+import { cancelUnusedJobs, linkReadyRecordings } from '../audio/audio-repository'
 import { ensureCards } from '../import/import-commit'
 import { normalizeForKey, normalizeSpeech } from '../import/text-normalize'
 import { validatePair } from '../import/txt-parser'
 import { dropEntryFromSessions, swapEntryInSessions } from '../sessions/session-sync'
 import type { SessionDeps } from '../sessions/session-flow'
 import { findLessonItem, type StoredLessonPair } from './lesson-repository'
+
+/** Word saves also queue the word's recording; the worker talks to Azure later. */
+export interface ItemDeps extends SessionDeps {
+  recordings: {
+    queueTypedWord(tx: Tx, entryId: number): Promise<void>
+    wakeWorker(): void
+  }
+}
 
 export interface ItemChange {
   item: StoredLessonPair
@@ -67,9 +75,16 @@ async function hasActiveLink(tx: Tx, entryId: number): Promise<boolean> {
 /**
  * „Dodaj słówko”: appends the pair to the lesson as a manual item. A pair known from another
  * lesson is linked with its history; a pair removed from this lesson earlier comes back with
- * its progress and recording. Never contacts Azure.
+ * its progress and recording. A word without a recording is queued for synthesis in the same
+ * transaction, so saving never waits for Azure.
  */
-export async function addLessonItem(deps: SessionDeps, lessonId: number, input: AddLessonItemRequest): Promise<ItemChange> {
+export async function addLessonItem(deps: ItemDeps, lessonId: number, input: AddLessonItemRequest): Promise<ItemChange> {
+  const change = await saveNewItem(deps, lessonId, input)
+  deps.recordings.wakeWorker()
+  return change
+}
+
+async function saveNewItem(deps: ItemDeps, lessonId: number, input: AddLessonItemRequest): Promise<ItemChange> {
   const pair = cleanPair(input.spanish, input.polish)
   return inTransaction(deps.db, async (tx) => {
     await lockLesson(tx, lessonId)
@@ -84,6 +99,8 @@ export async function addLessonItem(deps: SessionDeps, lessonId: number, input: 
         where: { id: row.id },
         data: { status: 'ACTIVE', version: { increment: 1 }, lastRequestId: input.requestId },
       })
+      await linkReadyRecordings(tx)
+      await deps.recordings.queueTypedWord(tx, row.entryId)
       return { item: await reload(tx, row.id), restored: true }
     }
     const entry = existing ?? (await createEntry(tx, pair))
@@ -93,6 +110,7 @@ export async function addLessonItem(deps: SessionDeps, lessonId: number, input: 
       data: { lessonId, entryId: entry.id, position: (last._max.position ?? 0) + 1, origin: 'MANUAL', lastRequestId: input.requestId },
     })
     await linkReadyRecordings(tx)
+    await deps.recordings.queueTypedWord(tx, entry.id)
     return { item: await reload(tx, created.id), restored: false }
   })
 }
@@ -131,9 +149,23 @@ async function targetEntry(tx: Tx, row: { id: number; entryId: number; lessonId:
   return created
 }
 
-/** „Zapisz zmiany”: changes the pair only in this lesson. */
+/**
+ * „Zapisz zmiany”: changes the pair only in this lesson. A new Spanish text of the user's own
+ * word is recorded automatically; corrected book items wait for „Wygeneruj brakujące nagrania”.
+ */
 export async function updateLessonItem(
-  deps: SessionDeps,
+  deps: ItemDeps,
+  lessonId: number,
+  itemId: number,
+  input: UpdateLessonItemRequest,
+): Promise<ItemChange> {
+  const change = await saveItemChange(deps, lessonId, itemId, input)
+  deps.recordings.wakeWorker()
+  return change
+}
+
+async function saveItemChange(
+  deps: ItemDeps,
   lessonId: number,
   itemId: number,
   input: UpdateLessonItemRequest,
@@ -169,6 +201,10 @@ export async function updateLessonItem(
     const everywhere = inPlace || !(await hasActiveLink(tx, row.entryId))
     await swapEntryInSessions(tx, lessonId, row.entryId, target.id, everywhere)
     await linkReadyRecordings(tx)
+    if (row.origin === 'MANUAL' && target.speechText !== row.entry.speechText) {
+      await cancelUnusedJobs(tx) // a corrected typo that is still waiting is not worth paying for
+      await deps.recordings.queueTypedWord(tx, target.id)
+    }
     return { item: await reload(tx, row.id), restored: false }
   })
 }

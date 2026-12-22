@@ -90,6 +90,9 @@ transaction and links existing recordings of the same text. No synthesis.
 queues each missing text once → in-process worker → Azure → bytes + `READY` + links in one
 transaction → `GET /audio/entries/:id` serves them.
 
+**Typed word**: `POST /lessons/:n/items` saves the word and queues its recording in one
+transaction → worker wakes → same path as above; the lesson page polls while it is pending.
+
 **Answer**: `POST …/check` stores the answer and evaluation on the session item (state
 `CHECKED`) → optional `…/override` → `POST …/grade` in one transaction: SM-2 update (if this
 presentation counts), review event, item `GRADED`, correction re-queued, stage advance, version

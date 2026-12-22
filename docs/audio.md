@@ -1,8 +1,8 @@
 # Pronunciation audio (Azure Neural TTS, stored in PostgreSQL)
 
 Flashcards play MP3 recordings that the app stores **in the database**. Azure Speech is used
-only to create recordings that do not exist yet, and only after the user approved the cost
-summary. Stored recordings play without Azure; a missing one falls back to the browser's own
+only to create recordings that do not exist yet: automatically for words the user types in
+„Słówka”, and for everything else only after the user approved the cost summary. Stored recordings play without Azure; a missing one falls back to the browser's own
 voice (Web Speech API), so learning is never blocked.
 
 ## Configuration (`.env`)
@@ -19,7 +19,7 @@ TTS_LEGACY_AUDIO_PATH=/data/audio  # read-only folder with MP3 files of the prev
 
 | Situation | New synthesis | Stored recordings | Missing recording |
 | --- | --- | --- | --- |
-| `azure`, key + region | only after „Wygeneruj brakujące nagrania” + confirmation | play | browser voice |
+| `azure`, key + region | typed words automatically; the rest after „Wygeneruj brakujące nagrania” + confirmation | play | browser voice |
 | key or region missing | **never** (button hidden, API `409`) | play | browser voice |
 | `TTS_PROVIDER=browser` | never | play | browser voice |
 
@@ -52,6 +52,19 @@ exists (after a course import, a TXT import, a generation request and on start-u
 - after changing the voice or rate, existing recordings stay linked and are never replaced
   automatically; only texts without any recording use the new settings.
 
+## Words typed by the user (automatic)
+
+„Dodaj słówko” queues the word's recording in the transaction that saves the word, in course
+lessons and in the user's own lessons, with no confirmation. The word is saved at once; the
+worker records it in the background and the lesson page refreshes its state.
+
+- An existing recording or job of the same text (any status) is reused, never repeated.
+- Changing the Spanish text of the user's own word queues the new text and drops the old one
+  if it is still waiting and unused. Changing only the translation sends nothing. A corrected
+  **book** item is not automatic; it waits for the button below.
+- Without a key nothing is queued („Brak nagrania”); a paused queue stays paused. The button
+  below records or resumes such words, also in own lessons.
+
 ## Generation („Wygeneruj brakujące nagrania”)
 
 Available on the course page (whole course, all 44 lessons in one approval) and on each course
@@ -60,9 +73,9 @@ send, pairs that reuse an existing recording, items marked for review (skipped),
 format. Only after „Tak, wygeneruj” the API (`confirmCost: true`) queues the work; the rest
 runs in the background, with no per-word questions.
 
-Only lessons of the Aula 0–9 course can be sent to Azure. The user's own lessons and any
-other source are never synthesised (`409`); they still reuse course recordings of the same
-text for free.
+In the user's own lessons the button covers only words saved with the „Słówka” form
+(`lesson_entries.last_request_id` is set). Pairs imported from TXT are never synthesised (a
+lesson with nothing else answers `409`); they still reuse recordings of the same text for free.
 
 What is sent to Azure: the verified Spanish utterance only, in an escaped SSML
 `<speak xml:lang="es-ES"><voice><prosody rate="1.0">…</prosody></voice></speak>`. Never the
@@ -90,7 +103,8 @@ PDF, translations, answers or progress.
 - A refused connection (nothing sent), `429` and `5xx` are retried with exponential backoff
   (2 s … 5 min), honouring `Retry-After`, up to `TTS_MAX_ATTEMPTS`, then `FAILED`.
 - `401`/`403` pause the whole queue (`settings.audio_paused_reason`, shown in the UI); the
-  job returns to `PENDING`. Fix the key, restart, and click the button again to resume.
+  job returns to `PENDING`. Fix the key, restart, and click the button again to resume
+  (it stays enabled for waiting jobs while the queue is paused).
 - `200` with a non-MP3 or empty body → `FAILED`; nothing is stored.
 - Storing the bytes, setting `READY` and linking the entries happen in one transaction.
 - Approved jobs survive restarts; the in-process worker continues them.

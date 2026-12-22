@@ -12,7 +12,7 @@ import { AULA_SOURCE_ID } from '@hiszpanski/shared'
 import type { CourseDefinition } from '../../src/modules/course/course-catalog'
 import type { CourseItem } from '../../src/modules/course/course-data'
 import { importCourse } from '../../src/modules/course/course-import'
-import { answerCurrent, createLesson, createTestApp, expectedAnswer, migrateOnce, resetDb, type TestApp } from '../support/test-app'
+import { answerCurrent, createLesson, createTestApp, expectedAnswer, importText, migrateOnce, resetDb, type TestApp } from '../support/test-app'
 
 const AZURE_ENV = { AZURE_SPEECH_KEY: 'test-key-not-real', AZURE_SPEECH_REGION: 'westeurope' }
 const CONFIRM = { confirmCost: true }
@@ -106,7 +106,7 @@ async function completeSession(state: SessionState): Promise<SessionState> {
 }
 
 describe('Dodaj słówko', () => {
-  test('saves a trimmed pair at the end as manual, with both cards and no recording, without Azure', async () => {
+  test('saves a trimmed pair at the end as manual, with both cards, and only queues its recording', async () => {
     const before = await lesson(1)
     const { status, body } = await add(1, '  ¿Dónde   está  el baño? ', ' Gdzie jest łazienka? ')
     expect(status).toBe(201)
@@ -116,14 +116,14 @@ describe('Dodaj słówko', () => {
       origin: 'manual',
       edited: false,
       sourcePage: null,
-      audio: 'missing',
+      audio: 'pending',
       position: before.pairs.length + 1,
     })
     expect((await cardsOf(body.item.entryId)).map((c) => c.direction)).toEqual(['ES_PL', 'PL_ES'])
     const after = await lesson(1)
     expect(after.pairCount).toBe(before.pairCount + 1)
     expect(after.pairs.at(-1)?.itemId).toBe(body.item.itemId)
-    expect(after.audio.missing).toBe(before.audio.missing + 1)
+    expect(after.audio.pending).toBe(before.audio.pending + 1)
     expect(app.azure.calls).toHaveLength(0)
   })
 
@@ -181,17 +181,16 @@ describe('Dodaj słówko', () => {
     expect(items.some((i) => i.card.entryId === body.item.entryId)).toBe(true)
   })
 
-  test('a text with a ready recording is linked at once; a new one is generated with exactly 1 call', async () => {
+  test('a text with a ready recording is linked at once; a new one is recorded with exactly 1 call', async () => {
     await generate(1)
     const calls = app.azure.calls.length
     const mine = await createLesson(app, 'Moja')
     const reused = await add(mine, 'Hola', 'Hej')
     expect(reused.body.item.audio).toBe('ready')
     expect(app.azure.calls).toHaveLength(calls)
-    // A manual word in a course lesson joins „Wygeneruj brakujące nagrania”.
     const fresh = await add(1, 'la montaña', 'góra')
-    expect(fresh.body.item.audio).toBe('missing')
-    await generate(1)
+    expect(fresh.body.item.audio).toBe('pending')
+    await app.worker?.drain()
     expect(app.azure.calls).toHaveLength(calls + 1)
     expect(byText(await lesson(1), 'la montaña').audio).toBe('ready')
   })
@@ -202,6 +201,76 @@ describe('Dodaj słówko', () => {
     await remove(mine, body.item)
     expect((await lesson(mine)).pairCount).toBe(0)
     expect((await add(mine, 'dos', 'dwa')).status).toBe(201)
+  })
+})
+
+describe('automatic recordings of typed words', () => {
+  test("a word added to the user's own lesson is recorded without any further click", async () => {
+    const mine = await createLesson(app, 'Moja')
+    const { body } = await add(mine, 'el gato', 'kot')
+    await app.worker?.drain()
+    expect(app.azure.calls).toHaveLength(1) // the course words still wait for an approval
+    expect(app.azure.calls[0]?.body).toContain('>el gato<')
+    expect(app.azure.calls[0]?.body).not.toContain('kot')
+    expect((await app.request('GET', `/api/audio/entries/${body.item.entryId}`)).status).toBe(200)
+  })
+
+  test('double click, a second translation, and remove + add again cost one synthesis', async () => {
+    const mine = await createLesson(app, 'Moja')
+    const requestId = rid()
+    await Promise.all([add(mine, 'el gato', 'kot', requestId), add(mine, 'el gato', 'kot', requestId)])
+    await add(mine, 'el gato', 'kocur')
+    await app.worker?.drain()
+    const first = byText(await lesson(mine), 'el gato', 'kot')
+    await remove(mine, first)
+    const again = await add(mine, 'el gato', 'kot')
+    expect(again.body).toMatchObject({ restored: true, item: { audio: 'ready' } })
+    await app.worker?.drain()
+    expect(app.azure.calls).toHaveLength(1)
+  })
+
+  test('without a key the word is saved unrecorded; with a key the button records it, but not TXT pairs', async () => {
+    const noKey = await createTestApp({ env: { AZURE_SPEECH_REGION: 'westeurope' } })
+    const mine = await createLesson(app, 'Moja')
+    const saved = await noKey.request('POST', `/api/lessons/${mine}/items`, { spanish: 'el gato', polish: 'kot', requestId: rid() })
+    await noKey.cleanup()
+    expect(saved.status).toBe(201)
+    await importText(app, mine, 'el pez - ryba')
+    const before = await lesson(mine)
+    expect(byText(before, 'el gato').audio).toBe('missing')
+    expect(before.audio).toMatchObject({ missing: 2, generationAllowed: true, generation: { pairs: 1, missing: 1 } })
+    await generate(mine)
+    expect(app.azure.calls).toHaveLength(1)
+    const after = await lesson(mine)
+    expect(byText(after, 'el gato').audio).toBe('ready')
+    expect(byText(after, 'el pez').audio).toBe('missing')
+  })
+
+  test('a changed Spanish text of an own word is recorded; the waiting old text is dropped', async () => {
+    const mine = await createLesson(app, 'Moja')
+    const typo = await add(mine, 'el gatto', 'kot')
+    const fixed = await edit(mine, typo.body.item, 'el gato', 'kot')
+    expect(fixed.body.item.audio).toBe('pending')
+    await app.worker?.drain()
+    expect(app.azure.calls).toHaveLength(1)
+    expect(app.azure.calls[0]?.body).toContain('>el gato<')
+    await edit(mine, fixed.body.item, 'el gato', 'kocur')
+    await app.worker?.drain()
+    expect(app.azure.calls).toHaveLength(1)
+  })
+
+  test('a rejected key pauses new words too, until the user resumes from the own lesson', async () => {
+    const mine = await createLesson(app, 'Moja')
+    app.azure.enqueue(() => new Response('denied', { status: 401 }))
+    await add(mine, 'el gato', 'kot')
+    await app.worker?.drain()
+    expect((await add(mine, 'el perro', 'pies')).status).toBe(201)
+    await app.worker?.drain()
+    expect(app.azure.calls).toHaveLength(1)
+    expect((await lesson(mine)).audio).toMatchObject({ pending: 2, generation: { pending: 2 } })
+    expect((await lesson(mine)).audio.pausedReason).not.toBeNull()
+    await generate(mine)
+    expect((await lesson(mine)).audio).toMatchObject({ ready: 2, pausedReason: null })
   })
 })
 
