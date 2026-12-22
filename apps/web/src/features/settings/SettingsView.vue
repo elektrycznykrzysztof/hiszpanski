@@ -4,6 +4,7 @@ import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { api } from '../../api/endpoints'
 import ErrorMessage from '../../components/ErrorMessage.vue'
+import DataSection from './DataSection.vue'
 import { currentSubscription, isPushSupported, subscribe, unsubscribe } from './push'
 
 const settings = ref<ReminderSettings | null>(null)
@@ -99,4 +100,6 @@ onMounted(load)
       <button v-else type="button" class="btn btn-secondary" :disabled="busy" @click="disablePush">Wyłącz powiadomienia</button>
     </template>
   </section>
+
+  <DataSection />
 </template>

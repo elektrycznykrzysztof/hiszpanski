@@ -166,6 +166,12 @@ a {
   color: var(--primary);
 }
 
+.btn-danger {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #ffffff;
+}
+
 .btn-link {
   background: none;
   border-color: transparent;
@@ -690,4 +696,45 @@ input[readonly] {
 
 .toast .actions {
   margin: 0;
+}
+
+.data-section h3,
+.data-section > .hint {
+  margin: 0;
+}
+
+.confirm-action .alert {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.confirm-action p {
+  margin: 0;
+}
+
+.confirm-action .actions {
+  margin: 0;
+}
+
+.lesson-picker {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.lesson-picker .checkbox {
+  padding: 0.25rem 0;
+}
+
+.lesson-picker input {
+  flex-shrink: 0;
+}
+
+.lesson-picker .lesson-meta {
+  margin-left: auto;
+  white-space: nowrap;
 }

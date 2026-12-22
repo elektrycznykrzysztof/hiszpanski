@@ -45,6 +45,7 @@ database-free.
 | `reminders` | – | `settings-repository.ts`, `reminder-scheduler.ts`, `push-sender.ts` | `reminder-routes.ts` |
 | `audio` | `recording-spec.ts` (key), `utterance-ssml.ts`, `mp3.ts`, `audio-stats.ts` | `azure-tts-client.ts`, `audio-repository.ts` (queue + BYTEA store), `legacy-audio.ts` (old files), `audio-worker.ts`, `audio-service.ts` | `audio-routes.ts` |
 | `course` | `course-catalog.ts` (units, pages), `course-data.ts` (parser/validator) | `course-import.ts` (idempotent upsert), `course-overview.ts` | `course-routes.ts` |
+| `maintenance` | – | `clear-data.ts` (progress, words), `delete-lessons.ts`, `data-lock.ts`, `reset-learning.ts` (command line) | `maintenance-routes.ts` |
 | `ssml` | `xml.ts`, `lesson-ssml.ts` | – | `ssml-routes.ts` |
 | `health` | – | – | `health-routes.ts` |
 
@@ -75,7 +76,7 @@ Basic auth.
 | `features/import` | TXT preview/fix/skip/commit (`import-draft.ts` holds the pure rules) |
 | `features/study` | flashcard, feedback, rating, summary, `useStudySession` composable |
 | `features/audio` | framework-free `PronunciationPlayer` (one MP3, 0.85 slow playback), voice selection, Vue controls, cost-confirmation and retry buttons |
-| `features/settings` | reminder settings and Web Push subscription |
+| `features/settings` | reminder settings, Web Push subscription, „Dane aplikacji” (clear progress, clear words, delete lessons; each with a confirmation) |
 
 ## Data flow examples
 

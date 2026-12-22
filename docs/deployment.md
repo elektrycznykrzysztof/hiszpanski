@@ -80,6 +80,9 @@ Back up first (below). Migrations are forward-only.
 
 ## Clean start (remove own lessons and progress)
 
+In the app: „Ustawienia” → „Dane aplikacji” clears progress or words, or deletes chosen lessons.
+The command below does one fixed combination of these.
+
 Keeps the Aula course lessons, their vocabulary and every MP3 recording; removes the
 lessons you created yourself (and pairs used only by them), all sessions and answers, and
 puts every card back to "new". Back up first; it cannot be undone otherwise.

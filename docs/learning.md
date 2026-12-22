@@ -91,6 +91,9 @@ without a grade (from review/practice sessions too when no other lesson has it).
 word turns its open question into the corrected one, unanswered and without a penalty; graded
 answers stay as they were. Other devices get `409` with the new state and show the change.
 
+Deleting a whole lesson ends its learning session. Questions about pairs that no lesson uses any
+more disappear from a running review or practice without a grade.
+
 ### Resume rules
 Every step is stored: stage, queue order (`position`), corrections, current item (first
 non-graded by position) and the check result of a checked-but-ungraded item. „Przerwij i

@@ -25,6 +25,8 @@ kliknij „Wygeneruj brakujące nagrania” → „Tak, wygeneruj”. Nagrania s
 jedna kopia bazy (`pg_dump`) obejmuje lekcje, postępy i nagrania. SSML: w lekcji „Pobierz SSML (.txt)”.
 Słówka w lekcji: sekcja „Słówka” → „Dodaj słówko”, „Edytuj”, „Usuń z lekcji” (z „Cofnij”); bez importu pliku,
 zmiany obejmują tylko tę lekcję, a ponowny import kursu ich nie cofa.
+Czyszczenie: „Ustawienia” → „Dane aplikacji” → osobno postępy nauki, baza słówek albo wybrane lekcje
+(z potwierdzeniem, bez możliwości cofnięcia; nagrania zostają).
 
 ## Quick start (EN)
 

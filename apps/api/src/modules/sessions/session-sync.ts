@@ -1,5 +1,6 @@
 import { Prisma } from '../../generated/prisma/client'
 import type { Tx } from '../../platform/db'
+import { ACTIVE_CARD } from './session-builder'
 import { advanceIfStageDone, today, type SessionDeps } from './session-flow'
 
 /**
@@ -54,6 +55,29 @@ export async function swapEntryInSessions(
   await bumpVersions(tx, [...new Set(items.map((i) => i.sessionId))])
 }
 
+/** Open questions disappear without any grade; a session left with none moves on. */
+async function dropItems(tx: Tx, deps: SessionDeps, items: { id: number; sessionId: number }[]): Promise<void> {
+  if (items.length === 0) return
+  await tx.sessionItem.deleteMany({ where: { id: { in: items.map((i) => i.id) } } })
+  const sessionIds = [...new Set(items.map((i) => i.sessionId))]
+  await bumpVersions(tx, sessionIds)
+  const day = await today(tx, deps.clock)
+  for (const sessionId of sessionIds) await advanceIfStageDone(tx, deps, sessionId, day)
+}
+
+/** After deleting lessons: drops questions about those of `entryIds` that no lesson uses any more. */
+export async function dropPausedEntriesFromSessions(tx: Tx, deps: SessionDeps, entryIds: number[]): Promise<void> {
+  const items = await tx.sessionItem.findMany({
+    where: {
+      status: { not: 'GRADED' },
+      session: { status: 'ACTIVE' },
+      card: { entryId: { in: entryIds }, NOT: ACTIVE_CARD },
+    },
+    select: { id: true, sessionId: true },
+  })
+  await dropItems(tx, deps, items)
+}
+
 /** A removed pair: its open questions disappear from the session without any grade. */
 export async function dropEntryFromSessions(
   tx: Tx,
@@ -63,11 +87,5 @@ export async function dropEntryFromSessions(
   global: boolean,
 ): Promise<void> {
   const cards = await tx.card.findMany({ where: { entryId }, select: { id: true } })
-  const items = await affectedItems(tx, cards.map((c) => c.id), lessonId, global)
-  if (items.length === 0) return
-  await tx.sessionItem.deleteMany({ where: { id: { in: items.map((i) => i.id) } } })
-  const sessionIds = [...new Set(items.map((i) => i.sessionId))]
-  await bumpVersions(tx, sessionIds)
-  const day = await today(tx, deps.clock)
-  for (const sessionId of sessionIds) await advanceIfStageDone(tx, deps, sessionId, day)
+  await dropItems(tx, deps, await affectedItems(tx, cards.map((c) => c.id), lessonId, global))
 }

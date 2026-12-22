@@ -142,6 +142,17 @@ counting again.
 When `status` is `COMPLETED`, `summary` contains
 `firstAttempt`, `corrections`, `afterCorrections`, `hardest[]` and `upcoming[]`.
 
+## Data (settings: „Dane aplikacji”)
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| GET | `/data` | – | `DataSummary` `{ lessons, words, startedCards, answers }` |
+| DELETE | `/data/progress` | `{ "confirm": true }` | `DataSummary` afterwards; lessons and words stay |
+| DELETE | `/data/words` | `{ "confirm": true }` | `DataSummary` afterwards; lessons stay, empty and without progress |
+| DELETE | `/data/lessons` | `{ "confirm": true, "numbers": [1, 2] }` | `DeleteLessonsResult` `{ lessons, words }`; unknown numbers are ignored |
+
+Irreversible; without `confirm: true` they return `400` and change nothing. Recordings are kept.
+
 ## Reminders
 
 | Method | Path | Body | Response |
