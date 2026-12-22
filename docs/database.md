@@ -16,7 +16,7 @@ Settings (singleton) · PushSubscription · Counter
 
 | Table | Purpose | Keys and indexes |
 | --- | --- | --- |
-| `counters` | `lesson_number` counter, incremented with `UPDATE … RETURNING` | PK `name` |
+| `counters` | `lesson_number`: the last number given; the row is locked while numbering | PK `name` |
 | `lessons` | number (stable, from the counter), optional title, `source_id` + `source_unit` + `source_part` for course lessons (max 25 pairs each) | `number` unique; unique (`source_id`, `source_unit`, `source_part`) |
 | `vocabulary_entries` | one Spanish–Polish pair, original spelling + normalised keys, `speech_text` (normalised text read aloud), `needs_review`, `audio_asset_id` | unique (`spanish_key`, `polish_key`); index `polish_key` |
 | `lesson_entries` | a lesson's word-list item: stable `id`, link to the pair, order, `source_page`, `source_key` (`unit\|spanish\|polish` of the book item it came from), `origin` (`SOURCE`/`MANUAL`), `status` (`ACTIVE`/`REMOVED`), `edited`, `version` (optimistic locking), `last_request_id` (idempotent saves) | PK `id`; unique (`lesson_id`, `entry_id`), (`lesson_id`, `position`), (`lesson_id`, `source_key`) |
@@ -72,7 +72,7 @@ are never synthesised. Finished recordings are linked again when the same text r
 
 | Operation | Guarantee |
 | --- | --- |
-| Create lesson | One transaction: counter row `UPDATE … RETURNING` (row lock) + insert. Numbers are unique, consecutive and never reused. |
+| Create lesson | One transaction: counter row lock, increment, insert. Numbers are unique and not reused while any lesson exists; when there are no lessons, numbering starts at 1 again. |
 | Import commit | One transaction; the lesson row is locked (`FOR UPDATE`), entries/cards/states use `INSERT … ON CONFLICT DO NOTHING`, so parallel imports cannot duplicate anything. Validation errors abort before any write. |
 | Start session | The settings row is locked so only one session becomes `ACTIVE`; a previous active session is marked `ABANDONED` (its grades are already saved). |
 | Check / override / grade | One transaction per request with `SELECT … FOR UPDATE` on the session. The request must target the current item and carry the current `version`; otherwise `409` with the fresh state. A repeated grade of an already graded item returns the state unchanged. `review_events.session_item_id` is unique. The grade, SM-2 update, correction re-queue, stage advance, next question and version bump are committed together. |

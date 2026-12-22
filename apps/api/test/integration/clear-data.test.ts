@@ -102,7 +102,7 @@ describe('delete lessons', () => {
     expect(await app.db.reviewEvent.count()).toBe(2)
     const kept = await app.json<LessonDetail>('GET', '/api/lessons/2')
     expect(kept.pairs.map((p) => [p.spanish, p.sharedWith])).toEqual([['Hola', []], ['Gato', []]])
-    expect(await createLesson(app, 'Nowa')).toBe(3) // numbers are never reused
+    expect(await createLesson(app, 'Nowa')).toBe(3)
   })
 
   test('removes several lessons at once and ignores numbers that are already gone', async () => {
@@ -110,6 +110,21 @@ describe('delete lessons', () => {
     const body = { ...confirm, numbers: [1, 2, 99] }
     expect(await app.json<DeleteLessonsResult>('DELETE', '/api/data/lessons', body)).toEqual({ lessons: 2, words: 3 })
     expect(await app.json<DeleteLessonsResult>('DELETE', '/api/data/lessons', body)).toEqual({ lessons: 0, words: 0 })
+  })
+
+  test('numbering starts at 1 again after all lessons are deleted, also for the course', async () => {
+    const items = (await loadCourseItems(AULA_COURSE)).filter((i) => i.unit === 0)
+    const numbers = async () => (await app.json<LessonSummary[]>('GET', '/api/lessons')).map((l) => l.number)
+    await twoLessons()
+    await importCourse(app.db, AULA_COURSE, items)
+    expect(await numbers()).toEqual([1, 2, 3, 4, 5])
+    await app.json('DELETE', '/api/data/lessons', { ...confirm, numbers: await numbers() })
+
+    await importCourse(app.db, AULA_COURSE, items)
+    expect(await numbers()).toEqual([1, 2, 3])
+    await app.json('DELETE', '/api/data/lessons', { ...confirm, numbers: [1, 2, 3] })
+    const created = await Promise.all(Array.from({ length: 5 }, () => createLesson(app)))
+    expect(created.sort()).toEqual([1, 2, 3, 4, 5])
   })
 
   test('drops the lesson session and its questions from a running review', async () => {

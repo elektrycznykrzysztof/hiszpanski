@@ -45,7 +45,7 @@ enum AssetStatus {
   UNCERTAIN
 }
 
-/// Monotonic counters (e.g. lesson numbers). Incremented with UPDATE ... RETURNING under a row lock.
+/// Lock row for lesson numbering; holds the last number given (see nextLessonNumber).
 model Counter {
   name  String @id
   value Int
