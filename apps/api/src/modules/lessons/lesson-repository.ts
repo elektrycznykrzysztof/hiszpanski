@@ -19,10 +19,16 @@ export interface LessonSourceInput {
   sourcePart: number
 }
 
-/** Next lesson number from a locked counter row: atomic, gap-free, never derived from COUNT(*). */
+/**
+ * Next number from the counter: a deleted lesson's number is not reused while other lessons
+ * exist, and numbering starts at 1 again once there are none. The counter row is locked in a
+ * separate statement first, so the second one sees lessons committed by a parallel request.
+ */
 async function nextLessonNumber(tx: Tx): Promise<number> {
+  await tx.$queryRaw`SELECT value FROM counters WHERE name = 'lesson_number' FOR UPDATE`
   const rows = await tx.$queryRaw<{ value: number }[]>`
-    UPDATE counters SET value = value + 1 WHERE name = 'lesson_number' RETURNING value`
+    UPDATE counters SET value = CASE WHEN EXISTS (SELECT 1 FROM lessons) THEN value + 1 ELSE 1 END
+    WHERE name = 'lesson_number' RETURNING value`
   const value = rows[0]?.value
   if (value === undefined) throw new Error('Lesson counter is missing; run migrations')
   return value
